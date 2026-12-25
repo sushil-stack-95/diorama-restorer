@@ -321,17 +321,21 @@ canvas#scene {
   display: flex;
   align-items: center;
   gap: 5px;
-  background: #2f2822;
-  border: 1px solid #594c3f;
+  background: #352d26;
+  color: #f5efe6;
+  border: 1px solid #6b5b4b;
   border-radius: 10px;
-  padding: 6px 9px;
+  padding: 6px 10px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   cursor: grab;
+  transition: background 0.14s, border-color 0.14s, transform 0.1s;
 }
-.tray-chip.blocked { border-color: var(--amber); border-style: dashed; color: #f6d5a9; }
-.tray-chip.puzzle { border-color: var(--rust); }
+.tray-chip:hover { background: #42382f; border-color: var(--mint); }
+.tray-chip:active { transform: scale(0.96); }
+.tray-chip.blocked { border-color: var(--amber); border-style: dashed; color: #fde2b2; background: #33271a; }
+.tray-chip.puzzle { border-color: var(--rust); color: #ffd4bd; background: #3b241d; }
 .tray-empty { font-size: 11px; color: var(--mint); font-weight: 600; padding: 0 6px; }
 
 .mobile-controls { display: none; gap: 5px; justify-content: flex-end; flex-wrap: wrap; }
