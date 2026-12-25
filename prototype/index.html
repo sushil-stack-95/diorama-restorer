@@ -13,6 +13,8 @@
       <div class="brand">
         <button id="btn-shelves" class="icon-btn" title="Switch shelf or diorama">Shelves</button>
         <button id="btn-shop" class="icon-btn" title="Tool Skins & Daily Bonus">Shop</button>
+        <button id="btn-gallery" class="icon-btn" title="Trophy Display Shelf">Gallery</button>
+        <button id="btn-lang" class="icon-btn" title="Toggle English / Hindi">EN</button>
         <h1 id="diorama-title">Vintage Scooter</h1>
         <span id="state-pill" class="state-pill">InspectOrbit</span>
       </div>
@@ -31,6 +33,7 @@
           <strong id="stars-val">0/18</strong>
         </div>
         <button id="btn-hint" class="icon-btn" title="Pulse unfinished parts (H)">Hint</button>
+        <button id="btn-feedback" class="icon-btn" title="Send Closed Testing Feedback">Feedback</button>
         <button id="btn-reels" class="icon-btn" title="Toggle 9:16 Reels/Shorts preview frame">9:16</button>
         <button id="btn-showcase" class="icon-btn accent" title="Before/After Preview">Reveal</button>
       </div>
@@ -180,6 +183,47 @@
         <button id="btn-claim-daily" class="icon-btn accent">Claim +50</button>
       </div>
       <div id="skin-grid" class="shelf-grid"></div>
+    </div>
+  </div>
+
+  <!-- Trophy Display Shelf (Gallery) Modal -->
+  <div id="gallery-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Trophy Display Shelf">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge">TROPHY SHELF</span>
+          <h2 id="gallery-heading">Restored Workshop Gallery</h2>
+        </div>
+        <button id="btn-close-gallery" class="icon-btn">Close</button>
+      </div>
+      <div id="gallery-grid" class="trophy-wall"></div>
+      <div class="modal-footer">
+        <span id="gallery-count" class="footer-note">0 / 6 miniatures restored</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tester Feedback Modal -->
+  <div id="feedback-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Send Feedback">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-header">
+        <div>
+          <span class="badge">CLOSED TESTING</span>
+          <h2 id="fb-heading">Send Feedback</h2>
+        </div>
+        <button id="btn-close-feedback" class="icon-btn">Close</button>
+      </div>
+      <div class="star-picker" id="star-picker">
+        <button data-star="1" class="star-btn">★</button>
+        <button data-star="2" class="star-btn">★</button>
+        <button data-star="3" class="star-btn">★</button>
+        <button data-star="4" class="star-btn">★</button>
+        <button data-star="5" class="star-btn active">★</button>
+      </div>
+      <textarea id="fb-message" rows="3" placeholder="How does scrubbing, snapping, or audio feel? Any bugs?" maxlength="500"></textarea>
+      <div class="showcase-actions">
+        <button id="btn-submit-feedback" class="icon-btn accent">Send Feedback</button>
+      </div>
     </div>
   </div>
 

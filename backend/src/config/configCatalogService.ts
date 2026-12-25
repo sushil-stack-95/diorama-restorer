@@ -25,8 +25,47 @@ export interface RuntimeConfigOverrides {
   colorblindHintHatch?: boolean;
 }
 
-const overrides: RuntimeConfigOverrides = { configVersion: 4 };
-const shelfCostOverrides = new Map<string, number>();
+let overrides: RuntimeConfigOverrides = { configVersion: 4 };
+let shelfCostOverrides = new Map<string, number>();
+let configPersistPath: string | null = null;
+
+export function enableConfigPersistence(filePath: string): void {
+  configPersistPath = filePath;
+  if (!fs.existsSync(filePath)) return;
+  try {
+    const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    if (raw.overrides && typeof raw.overrides === 'object') {
+      overrides = { configVersion: 4, ...raw.overrides };
+    }
+    if (Array.isArray(raw.shelfCosts)) {
+      shelfCostOverrides = new Map(raw.shelfCosts);
+    }
+  } catch (err) {
+    console.error('[Config] Failed to load runtime-config.json:', err);
+  }
+}
+
+export function resetRuntimeConfigState(): void {
+  overrides = { configVersion: 4 };
+  shelfCostOverrides = new Map();
+  configPersistPath = null;
+}
+
+function saveConfigToDisk(): void {
+  if (!configPersistPath) return;
+  try {
+    fs.mkdirSync(path.dirname(configPersistPath), { recursive: true });
+    const tmp = `${configPersistPath}.tmp`;
+    fs.writeFileSync(
+      tmp,
+      JSON.stringify({ overrides, shelfCosts: Array.from(shelfCostOverrides.entries()) }, null, 2),
+      'utf8'
+    );
+    fs.renameSync(tmp, configPersistPath);
+  } catch (err) {
+    console.error('[Config] Failed to persist runtime-config.json:', err);
+  }
+}
 
 export function updateRuntimeConfig(patch: Partial<RuntimeConfigOverrides>) {
   if (typeof patch.isTesting === 'boolean') overrides.isTesting = patch.isTesting;
@@ -44,6 +83,7 @@ export function updateRuntimeConfig(patch: Partial<RuntimeConfigOverrides>) {
   if (typeof patch.microPuzzlesEnabled === 'boolean') overrides.microPuzzlesEnabled = patch.microPuzzlesEnabled;
   if (typeof patch.colorblindHintHatch === 'boolean') overrides.colorblindHintHatch = patch.colorblindHintHatch;
   overrides.configVersion += 1;
+  saveConfigToDisk();
   return getRemoteConfig();
 }
 
@@ -105,6 +145,7 @@ export function updateShelfUnlockCost(shelfId: string, costCoins: number): boole
   const catalog = loadShelvesCatalog();
   if (!catalog.shelves.some((s) => s.id === shelfId)) return false;
   shelfCostOverrides.set(shelfId, costCoins);
+  saveConfigToDisk();
   return true;
 }
 

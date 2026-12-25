@@ -6,6 +6,7 @@ import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { resolveJwtSecret } from '../src/auth/authService.ts';
 import { fulfillRazorpayWebOrder, verifyRazorpayPaymentSignature } from '../src/billing/razorpayService.ts';
+import { enableConfigPersistence, getRemoteConfig, loadShelvesCatalog, resetRuntimeConfigState, updateRuntimeConfig, updateShelfUnlockCost } from '../src/config/configCatalogService.ts';
 import { createAppServer } from '../src/server.ts';
 import { InMemoryStore } from '../src/store/inMemoryStore.ts';
 
@@ -346,5 +347,44 @@ describe('Diorama Restorer API v1.2 — QA Regression Suite', () => {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it('persists admin config & shelf cost overrides to runtime-config.json and collects feedback', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dr-cfg-'));
+    const cfgFile = path.join(tmpDir, 'runtime-config.json');
+    try {
+      enableConfigPersistence(cfgFile);
+      updateRuntimeConfig({ introGraceDioramas: 7 });
+      updateShelfUnlockCost('shelf_street_stalls', 399);
+
+      // Simulate process restart
+      resetRuntimeConfigState();
+      enableConfigPersistence(cfgFile);
+      assert.equal(getRemoteConfig().ads.introGraceDioramas, 7);
+      assert.equal(loadShelvesCatalog().shelves.find((s) => s.id === 'shelf_street_stalls')?.unlockCostCoins, 399);
+    } finally {
+      resetRuntimeConfigState();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+
+    // Submit feedback anonymously & verify admin can read it
+    const badFb = await req('/v1/feedback', { method: 'POST', body: JSON.stringify({ rating: 5, message: '' }) });
+    assert.equal(badFb.status, 400);
+
+    const fb = await req('/v1/feedback', {
+      method: 'POST',
+      body: JSON.stringify({ dioramaId: 'diorama_001', rating: 5, message: 'Haptics and audio feel super cozy!', appVersion: '0.3.1' }),
+    });
+    assert.equal(fb.status, 201);
+
+    const adminAuth = await req('/v1/admin/login', {
+      method: 'POST', body: JSON.stringify({ password: 'admin-local-change-me' }),
+    });
+    const list = await req('/v1/admin/feedback', {
+      headers: { Authorization: `Bearer ${adminAuth.body.adminToken}` },
+    });
+    assert.equal(list.status, 200);
+    assert.equal(list.body.feedback.length, 1);
+    assert.equal(list.body.feedback[0].rating, 5);
   });
 });

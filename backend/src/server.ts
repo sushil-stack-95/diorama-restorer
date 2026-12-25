@@ -12,6 +12,7 @@ import {
   verifyToken,
 } from './auth/authService.ts';
 import {
+  enableConfigPersistence,
   getRemoteConfig,
   loadDioramaManifest,
   loadShelvesCatalog,
@@ -300,6 +301,11 @@ export function createAppServer(store = new InMemoryStore()) {
           return;
         }
 
+        if (method === 'GET' && pathname === '/v1/admin/feedback') {
+          sendJson(res, 200, { feedback: store.feedback.slice(-100).reverse() }, originHeader);
+          return;
+        }
+
         if (method === 'GET' && pathname === '/v1/admin/config') {
           sendJson(res, 200, getRemoteConfig(), originHeader);
           return;
@@ -381,6 +387,33 @@ export function createAppServer(store = new InMemoryStore()) {
           return;
         }
         sendJson(res, 200, manifest, originHeader);
+        return;
+      }
+
+      if (method === 'POST' && pathname === '/v1/feedback') {
+        const clientIp = req.socket.remoteAddress ?? 'unknown';
+        if (!allowTelemetryRate(clientIp)) {
+          sendJson(res, 429, { error: 'RATE_LIMITED' }, originHeader);
+          return;
+        }
+        const body = await readJson(req, 4096);
+        const rating = typeof body.rating === 'number' ? Math.max(1, Math.min(5, Math.trunc(body.rating))) : 0;
+        const message = typeof body.message === 'string' ? body.message.trim().slice(0, 500) : '';
+        if (rating < 1 || !message) {
+          sendJson(res, 400, { error: 'INVALID_FEEDBACK' }, originHeader);
+          return;
+        }
+        const entry = {
+          id: `fb_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          dioramaId: typeof body.dioramaId === 'string' ? body.dioramaId.slice(0, 32) : 'general',
+          rating,
+          message,
+          appVersion: typeof body.appVersion === 'string' ? body.appVersion.slice(0, 32) : '0.3.1',
+          createdAt: new Date().toISOString(),
+        };
+        store.feedback.push(entry);
+        store.saveToDisk();
+        sendJson(res, 201, { accepted: true, id: entry.id }, originHeader);
         return;
       }
 
@@ -502,7 +535,9 @@ export function createAppServer(store = new InMemoryStore()) {
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const port = Number(process.env.PORT ?? 4000);
-  const dataFile = path.resolve(process.env.DATA_DIR ?? path.join(__dirname, '../data'), 'store.json');
+  const dataDir = path.resolve(process.env.DATA_DIR ?? path.join(__dirname, '../data'));
+  enableConfigPersistence(path.join(dataDir, 'runtime-config.json'));
+  const dataFile = path.join(dataDir, 'store.json');
   const persistentStore = new InMemoryStore(dataFile);
   const { server } = createAppServer(persistentStore);
   server.listen(port, () => {

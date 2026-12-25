@@ -72,6 +72,15 @@ export interface TelemetryEvent {
   ingestedAt: string;
 }
 
+export interface FeedbackEntry {
+  id: string;
+  dioramaId: string;
+  rating: number;
+  message: string;
+  appVersion: string;
+  createdAt: string;
+}
+
 const MAX_TELEMETRY_BUFFER = 10_000;
 
 export class InMemoryStore {
@@ -84,6 +93,7 @@ export class InMemoryStore {
   entitlementGrants = new Map<string, Map<string, Set<string>>>();
   receipts = new Map<string, IapReceipt>();
   telemetry: TelemetryEvent[] = [];
+  feedback: FeedbackEntry[] = [];
   private persistPath: string | null = null;
 
   constructor(persistPath?: string | null) {
@@ -111,6 +121,7 @@ export class InMemoryStore {
         entitlementGrants: entSerialized,
         receipts: Array.from(this.receipts.entries()),
         telemetry: this.telemetry.slice(-2000),
+        feedback: this.feedback.slice(-500),
       };
       const tmp = `${this.persistPath}.tmp`;
       fs.writeFileSync(tmp, JSON.stringify(payload), 'utf8');
@@ -131,6 +142,7 @@ export class InMemoryStore {
       this.ledgerByUser = new Map(raw.ledgerByUser ?? []);
       this.receipts = new Map(raw.receipts ?? []);
       this.telemetry = Array.isArray(raw.telemetry) ? raw.telemetry : [];
+      this.feedback = Array.isArray(raw.feedback) ? raw.feedback : [];
       this.entitlementGrants = new Map();
       for (const [uid, rec] of Object.entries(raw.entitlementGrants ?? {})) {
         const inner = new Map<string, Set<string>>();

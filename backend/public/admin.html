@@ -117,6 +117,7 @@
       <button class="tab-btn" data-tab="config">Remote Config &amp; Ads</button>
       <button class="tab-btn" data-tab="receipts">IAP / Receipts</button>
       <button class="tab-btn" data-tab="telemetry">Telemetry</button>
+      <button class="tab-btn" data-tab="feedback">Tester Feedback</button>
       <div class="aside-foot">
         <a href="/" target="_blank">Landing Page ↗</a>
         <a href="/play" target="_blank">Play Demo ↗</a>
@@ -229,6 +230,16 @@
           <table>
             <thead><tr><th>Event</th><th>User</th><th>Payload</th><th>Time</th></tr></thead>
             <tbody id="telemetry-body"></tbody>
+          </table>
+        </div>
+      </section>
+      <!-- FEEDBACK -->
+      <section id="tab-feedback" class="hidden">
+        <div class="card">
+          <h3>Closed Tester Feedback</h3>
+          <table>
+            <thead><tr><th>Rating</th><th>Diorama</th><th>Message</th><th>Version</th><th>Time</th></tr></thead>
+            <tbody id="feedback-body"></tbody>
           </table>
         </div>
       </section>
@@ -368,6 +379,13 @@
             ? '<tr><td colspan="4" style="color:var(--muted);">No telemetry events ingested yet.</td></tr>'
             : d.events.map((ev) => `
               <tr><td><code>${ev.eventName}</code></td><td><code>${ev.userId || 'anon'}</code></td><td><code>${JSON.stringify(ev.payload)}</code></td><td>${ev.ingestedAt}</td></tr>
+            `).join('');
+        } else if (tab === 'feedback') {
+          const d = await api('/v1/admin/feedback');
+          $('feedback-body').innerHTML = d.feedback.length === 0
+            ? '<tr><td colspan="5" style="color:var(--muted);">No tester feedback submitted yet.</td></tr>'
+            : d.feedback.map((f) => `
+              <tr><td>${'★'.repeat(f.rating)}${'☆'.repeat(5 - f.rating)}</td><td><code>${f.dioramaId}</code></td><td>${f.message.replace(/</g, '&lt;')}</td><td><code>${f.appVersion}</code></td><td>${f.createdAt}</td></tr>
             `).join('');
         }
       } catch (e) { console.error(e); }

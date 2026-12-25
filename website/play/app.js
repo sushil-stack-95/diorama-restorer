@@ -105,8 +105,48 @@
     doubledIds: [],
     tutorialDone: false,
     settings: { colorblind: false, lefty: false, audio: true, ambient: false, haptics: true },
+    lang: 'en',
+    feedbackLog: [],
     progressByDiorama: {},
   };
+
+  const I18N = {
+    en: {
+      shelves: 'Shelves', shop: 'Shop', gallery: 'Gallery', hint: 'Hint', feedback: 'Feedback',
+      reveal: 'Reveal', progress: 'Progress', coins: 'Coins', stars: 'Stars',
+      orbit: 'Orbit', brush: 'Brush', scraper: 'Scraper', polish: 'Polish', paint: 'Paint',
+      tut0: 'Drag the empty background to orbit around the diorama.',
+      tut1: 'Scrub dust off any part using the Soft Brush (R).',
+      tut2: 'Drag a detached part from the bottom tray onto its glowing outline.',
+      galleryHeading: 'Restored Workshop Gallery', fbHeading: 'Send Feedback',
+    },
+    hi: {
+      shelves: 'शेल्फ', shop: 'शॉप', gallery: 'गैलरी', hint: 'हिंट', feedback: 'फ़ीडबैक',
+      reveal: 'रिवील', progress: 'प्रोग्रेस', coins: 'सिक्के', stars: 'स्टार्स',
+      orbit: 'घुमाएँ', brush: 'ब्रश', scraper: 'स्क्रैपर', polish: 'पॉलिश', paint: 'पेंट',
+      tut0: 'डायोरामा को चारों तरफ घुमाने के लिए खाली जगह पर ड्रैग करें।',
+      tut1: 'सॉफ्ट ब्रश (R) से किसी भी हिस्से की धूल साफ़ करें।',
+      tut2: 'नीचे ट्रे से हिस्से को खींचकर चमकती आउटलाइन पर जोड़ें।',
+      galleryHeading: 'मेरी रीस्टोर्ड गैलरी', fbHeading: 'फ़ीडबैक भेजें',
+    },
+  };
+  function tr(key) { return (I18N[profile.lang] ?? I18N.en)[key] ?? key; }
+  function applyLang() {
+    $('btn-lang').textContent = profile.lang === 'hi' ? 'हि' : 'EN';
+    $('btn-shelves').textContent = tr('shelves');
+    $('btn-shop').textContent = tr('shop');
+    $('btn-gallery').textContent = tr('gallery');
+    $('btn-hint').textContent = tr('hint');
+    $('btn-feedback').textContent = tr('feedback');
+    $('btn-showcase').textContent = tr('reveal');
+    $('gallery-heading').textContent = tr('galleryHeading');
+    $('fb-heading').textContent = tr('fbHeading');
+    const labels = document.querySelectorAll('.stat .label');
+    if (labels[0]) labels[0].textContent = tr('progress');
+    if (labels[1]) labels[1].textContent = tr('coins');
+    if (labels[2]) labels[2].textContent = tr('stars');
+    renderTutorial();
+  }
 
   let activeDioramaId = 'diorama_001';
   let manifest = DIORAMAS.diorama_001;
@@ -218,7 +258,7 @@
     if (profile.tutorialDone || tutorialStep >= 3) { $('tutorial-banner').classList.add('hidden'); return; }
     $('tutorial-banner').classList.remove('hidden');
     $('tut-step-badge').textContent = TUT_STEPS[tutorialStep].badge;
-    $('tut-text').textContent = TUT_STEPS[tutorialStep].text;
+    $('tut-text').textContent = tr(`tut${tutorialStep}`);
   }
   function advanceTutorial(expected) {
     if (profile.tutorialDone || tutorialStep !== expected) return;
@@ -314,6 +354,47 @@
     osc.type = 'sine'; osc.frequency.setValueAtTime(140, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(68, audioCtx.currentTime + 0.16);
     gain.gain.setValueAtTime(0.14, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
     osc.connect(gain).connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+  }
+
+  // Diorama-specific cozy signature audio flair
+  function playDioramaFlair(dioramaId) {
+    if (!profile.settings.audio || !ensureAudio()) return;
+    const now = audioCtx.currentTime;
+    if (dioramaId === 'diorama_005') {
+      // Resonant Temple Bell harmonic ring
+      [392, 784, 1176].forEach((f, idx) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.12 / (idx + 1), now); g.gain.exponentialRampToValueAtTime(0.0008, now + 1.6);
+        o.connect(g).connect(audioCtx.destination); o.start(now); o.stop(now + 1.65);
+      });
+    } else if (dioramaId === 'diorama_002') {
+      // Gentle Desk Clock tick-tock
+      [0, 0.26].forEach((off, i) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'square'; o.frequency.setValueAtTime(i === 0 ? 1100 : 880, now + off);
+        g.gain.setValueAtTime(0.05, now + off); g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.04);
+        o.connect(g).connect(audioCtx.destination); o.start(now + off); o.stop(now + off + 0.05);
+      });
+    } else if (dioramaId === 'diorama_004') {
+      // Crisp Film Camera shutter click
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(1600, now); o.frequency.exponentialRampToValueAtTime(220, now + 0.05);
+      g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      o.connect(g).connect(audioCtx.destination); o.start(now); o.stop(now + 0.07);
+    } else if (dioramaId === 'diorama_006') {
+      // Warm Tabletop Radio tuning sweep
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(320, now); o.frequency.exponentialRampToValueAtTime(640, now + 0.35);
+      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      o.connect(g).connect(audioCtx.destination); o.start(now); o.stop(now + 0.48);
+    } else if (dioramaId === 'diorama_001') {
+      // Soft Vintage Scooter rev hum
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(92, now); o.frequency.exponentialRampToValueAtTime(165, now + 0.28);
+      g.gain.setValueAtTime(0.05, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      o.connect(g).connect(audioCtx.destination); o.start(now); o.stop(now + 0.38);
+    }
   }
 
   // Mask helpers + RLE persistence
@@ -482,7 +563,8 @@
       profile.completedIds.push(activeDioramaId);
       profile.starsByDiorama[activeDioramaId] = 3;
       profile.coins += manifest.completionBonusCoins;
-      playCompletionFanfare(); haptic('heavy'); openShowcase(true); updateHud(); saveProfile();
+      playCompletionFanfare(); setTimeout(() => playDioramaFlair(activeDioramaId), 420);
+      haptic('heavy'); openShowcase(true); updateHud(); saveProfile();
       queueTelemetry('diorama_complete', { dioramaId: activeDioramaId });
       syncToBackendIfAvailable('diorama_complete');
     }
@@ -963,8 +1045,73 @@
     } catch { $('sync-status').textContent = 'Saved offline'; }
   }
 
+  function renderGalleryModal() {
+    const grid = $('gallery-grid'); grid.innerHTML = '';
+    const doneCount = SHELVES.filter((s) => isDioramaCompleted(s.dioramaId)).length;
+    $('gallery-count').textContent = `${doneCount} / ${SHELVES.length} miniatures restored`;
+    const savedYaw = yaw, savedPitch = pitch, savedZoom = zoom;
+    yaw = -0.28; pitch = 0.18; zoom = 0.56;
+    for (const s of SHELVES) {
+      const d = DIORAMAS[s.dioramaId], done = isDioramaCompleted(s.dioramaId), stars = profile.starsByDiorama[s.dioramaId] || 0;
+      const slot = document.createElement('div'); slot.className = `trophy-slot ${done ? 'restored' : ''}`;
+      const mc = document.createElement('canvas'); mc.width = 220; mc.height = 110;
+      const mg = mc.getContext('2d');
+      const miniParts = d.parts.map((spec) => {
+        const mp = makePartRuntime(spec);
+        if (done) {
+          mp.snapped = true; mp.mask.dust.fill(0); mp.mask.rust.fill(0); mp.mask.polish.fill(1); mp.mask.paint.fill(1);
+        }
+        return mp;
+      });
+      miniParts.forEach((mp) => {
+        const pt = project(mp.anchor, 220, 118);
+        drawPartShapeOn(mg, mp, pt, pt.scale, !done, 'rgba(130,115,100,0.28)', !done);
+      });
+      slot.appendChild(mc);
+      const label = document.createElement('strong'); label.textContent = d.title;
+      const st = document.createElement('div'); st.className = 'trophy-stars';
+      st.textContent = done ? '★'.repeat(stars) : 'Unrestored';
+      slot.append(label, st);
+      slot.style.cursor = 'pointer';
+      slot.addEventListener('click', () => {
+        if (profile.unlockedShelfIds.includes(s.id)) { $('gallery-modal').classList.add('hidden'); loadDiorama(s.dioramaId); }
+        else showToast(`Unlock ${s.title} in Shelves first`);
+      });
+      grid.appendChild(slot);
+    }
+    yaw = savedYaw; pitch = savedPitch; zoom = savedZoom;
+  }
+
+  let fbRating = 5;
+  function renderStarPicker() {
+    document.querySelectorAll('#star-picker .star-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.star) <= fbRating));
+  }
+  document.querySelectorAll('#star-picker .star-btn').forEach((b) => {
+    b.addEventListener('click', () => { fbRating = Number(b.dataset.star); renderStarPicker(); haptic('light'); });
+  });
+
+  $('btn-gallery').addEventListener('click', () => { saveProfile(); renderGalleryModal(); $('gallery-modal').classList.remove('hidden'); });
+  $('btn-close-gallery').addEventListener('click', () => $('gallery-modal').classList.add('hidden'));
+  $('btn-feedback').addEventListener('click', () => { renderStarPicker(); $('feedback-modal').classList.remove('hidden'); });
+  $('btn-close-feedback').addEventListener('click', () => $('feedback-modal').classList.add('hidden'));
+  $('btn-lang').addEventListener('click', () => { profile.lang = profile.lang === 'hi' ? 'en' : 'hi'; applyLang(); saveProfile(); });
+  $('btn-submit-feedback').addEventListener('click', async () => {
+    const message = $('fb-message').value.trim();
+    if (!message) { showToast('Please write a short note first!'); return; }
+    const entry = { dioramaId: activeDioramaId, rating: fbRating, message, appVersion: '0.3.1' };
+    profile.feedbackLog = (profile.feedbackLog || []).slice(-19).concat([{ ...entry, createdAt: new Date().toISOString() }]);
+    saveProfile();
+    $('fb-message').value = ''; $('feedback-modal').classList.add('hidden');
+    haptic('medium'); showToast('Thank you for your feedback!');
+    const base = apiBase();
+    if (location.protocol !== 'file:' || base) {
+      try { await fetch(`${base}/v1/feedback`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) }); } catch { /* saved locally */ }
+    }
+  });
+
   loadProfile();
   applySettingsToUi();
+  applyLang();
   loadDiorama('diorama_001');
   requestAnimationFrame(frame);
 })();
