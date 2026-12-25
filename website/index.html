@@ -87,6 +87,12 @@
     .sec-head p { color: var(--muted); margin: 0; }
 
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .guide-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .guide-step { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+    .guide-step img { width: 100%; display: block; background: #171412; }
+    .guide-step div { padding: 12px 14px; }
+    .guide-step strong { color: var(--mint); font-size: 14px; display: block; margin-bottom: 4px; }
+    .guide-step p { margin: 0; font-size: 13px; color: var(--muted); }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 20px; display: flex; flex-direction: column; gap: 10px;
@@ -143,18 +149,17 @@
   <main class="container">
     <section class="hero">
       <div>
-        <span class="pill">Closed Testing v0.2.0 · Android</span>
+        <span class="pill">Closed Testing v0.3.2 · Android</span>
         <h1>Restore dust to <span>shine.</span></h1>
         <p>Orbit vintage miniatures, brush away thick dust, scrape stubborn rust, polish brass to a mirror gleam, snap magnetic parts together, and enjoy satisfying ASMR restoration reveals — offline-first.</p>
         <div class="cta-row">
           <a class="btn primary" href="./play/index.html">Play Instantly in Browser</a>
-          <!-- Replace href below with your Google Play Closed Testing link once published -->
-          <a class="btn amber" href="#faq">Get Android App</a>
+          <a class="btn amber" href="#how-to-play">How to Play</a>
         </div>
         <div class="trust-row">
-          <span><strong>3</strong> Starter Dioramas</span>
+          <span><strong>6</strong> Playable Dioramas</span>
           <span><strong>100%</strong> Offline-First</span>
-          <span><strong>No Login</strong> Required</span>
+          <span><strong>EN / हिन्दी</strong> Support</span>
         </div>
       </div>
       <div class="hero-art">
@@ -186,6 +191,38 @@
           <p>Heat-loosen a corroded roof clamp, repaint the corrugated tin canopy, polish the aluminium kettle, and hang the sunset lantern.</p>
           <div class="meta"><span>5 Parts · Heat Gun Puzzle</span><span>Street Stalls</span></div>
         </div>
+        <div class="card">
+          <span class="kicker">Shelf 04 · 600 Coins</span>
+          <h3>Vintage Film Camera</h3>
+          <p>Free a jammed shutter dial with micro-oil, polish the 50mm optical lens glass, and buff brushed silver trim.</p>
+          <div class="meta"><span>5 Parts · Oil Spray Puzzle</span><span>Retro Cameras</span></div>
+        </div>
+        <div class="card">
+          <span class="kicker">Shelf 05 · 750 Coins</span>
+          <h3>Mini Temple Bell</h3>
+          <p>Unscrew an oxidized hanging pin, restore the resonant bronze bell, carved stone plinth, and terracotta diya.</p>
+          <div class="meta"><span>5 Parts · Latch Puzzle</span><span>Mini Temples</span></div>
+        </div>
+        <div class="card">
+          <span class="kicker">Shelf 06 · 900 Coins</span>
+          <h3>Tabletop Radio</h3>
+          <p>Warm a stuck brass collar, buff the woven speaker grille, shine the dial glass, and align the telescopic antenna.</p>
+          <div class="meta"><span>5 Parts · Heat Gun Puzzle</span><span>Classic Audio</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-to-play">
+      <div class="sec-head">
+        <h2>How to Play — Every Process</h2>
+        <p>Five simple, cozy steps from dusty miniature to mirror-shine showcase.</p>
+      </div>
+      <div class="guide-strip">
+        <div class="guide-step"><img src="./guide/guide-01-orbit.png" alt="Orbit 360 step" loading="lazy" /><div><strong>1. Inspect &amp; Orbit</strong><p>Drag empty background to spin 360°, pinch or scroll to zoom, double-tap to center.</p></div></div>
+        <div class="guide-step"><img src="./guide/guide-02-clean.png" alt="Clean 4 layers step" loading="lazy" /><div><strong>2. Clean 4 Layers</strong><p>Brush (R dust) → Scraper (G rust) → Polish (B shine) → Paint (A fresh coat).</p></div></div>
+        <div class="guide-step"><img src="./guide/guide-03-puzzle.png" alt="Unlock seized latch step" loading="lazy" /><div><strong>3. Unlock Latches</strong><p>Press and hold oil spray, unscrew, or heat gun until the bar fills 100%.</p></div></div>
+        <div class="guide-step"><img src="./guide/guide-04-snap.png" alt="Drag and snap step" loading="lazy" /><div><strong>4. Drag &amp; Snap</strong><p>Pull detached parts from the tray onto their glowing green target outline.</p></div></div>
+        <div class="guide-step"><img src="./guide/guide-05-reveal.png" alt="Before after reveal step" loading="lazy" /><div><strong>5. Reveal &amp; Share</strong><p>Slide the Before/After wipe bar, claim 2× coins, and share a 9:16 card!</p></div></div>
       </div>
     </section>
 

@@ -25,8 +25,8 @@ android {
         applicationId = "com.dioramarestorer.game"
         minSdk = 24
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.3.1-closedtest"
+        versionCode = 5
+        versionName = "0.3.2-closedtest"
 
         // Reads ADMOB_APP_ID from env var, then android_native/local.properties, else Google Test App ID.
         val admobAppId = System.getenv("ADMOB_APP_ID")?.takeIf { it.isNotBlank() }

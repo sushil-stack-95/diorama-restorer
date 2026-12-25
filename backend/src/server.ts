@@ -165,6 +165,10 @@ export function createAppServer(store = new InMemoryStore()) {
       if (method === 'GET' && (pathname === '/icon.png' || pathname === '/feature.png')) {
         if (serveFile(res, path.join(PUBLIC_DIR, pathname.slice(1)), MIME['.png'])) return;
       }
+      if (method === 'GET' && pathname.startsWith('/guide/') && pathname.endsWith('.png')) {
+        const safeGuide = path.normalize(path.join(PUBLIC_DIR, pathname.slice(1)));
+        if (safeGuide.startsWith(path.join(PUBLIC_DIR, 'guide')) && serveFile(res, safeGuide, MIME['.png'])) return;
+      }
       if (method === 'GET' && pathname === '/download/diorama-restorer.apk') {
         if (serveFile(res, APK_PATH, 'application/vnd.android.package-archive', 'DioramaRestorer-v0.3.0.apk')) return;
         sendJson(res, 404, { error: 'APK_NOT_BUILT' }, originHeader);

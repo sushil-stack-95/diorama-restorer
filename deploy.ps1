@@ -89,9 +89,9 @@ function Sync-WebAssets {
   $androidAssets = Join-Path $Root "android_native\app\src\main\assets"
   $websitePlay = Join-Path $Root "website\play"
   New-Item -ItemType Directory -Force -Path $androidAssets, $websitePlay | Out-Null
-  Copy-Item "prototype\*" $androidAssets -Force
+  Copy-Item "prototype\*" $androidAssets -Recurse -Force
   Copy-Item "shared\catalog\*.json" $androidAssets -Force
-  Copy-Item "prototype\*" $websitePlay -Force
+  Copy-Item "prototype\*" $websitePlay -Recurse -Force
 }
 
 function Build-Android {

@@ -112,24 +112,31 @@
 
   const I18N = {
     en: {
-      shelves: 'Shelves', shop: 'Shop', gallery: 'Gallery', hint: 'Hint', feedback: 'Feedback',
+      shelves: 'Shelves', shop: 'Shop', gallery: 'Gallery', hint: 'Hint', guide: '? Guide', feedback: 'Feedback',
       reveal: 'Reveal', progress: 'Progress', coins: 'Coins', stars: 'Stars',
       orbit: 'Orbit', brush: 'Brush', scraper: 'Scraper', polish: 'Polish', paint: 'Paint',
       tut0: 'Drag the empty background to orbit around the diorama.',
       tut1: 'Scrub dust off any part using the Soft Brush (R).',
       tut2: 'Drag a detached part from the bottom tray onto its glowing outline.',
-      galleryHeading: 'Restored Workshop Gallery', fbHeading: 'Send Feedback',
+      galleryHeading: 'Restored Workshop Gallery', fbHeading: 'Send Feedback', guideHeading: 'How to Play — Every Process',
     },
     hi: {
-      shelves: 'शेल्फ', shop: 'शॉप', gallery: 'गैलरी', hint: 'हिंट', feedback: 'फ़ीडबैक',
+      shelves: 'शेल्फ', shop: 'शॉप', gallery: 'गैलरी', hint: 'हिंट', guide: '? गाइड', feedback: 'फ़ीडबैक',
       reveal: 'रिवील', progress: 'प्रोग्रेस', coins: 'सिक्के', stars: 'स्टार्स',
       orbit: 'घुमाएँ', brush: 'ब्रश', scraper: 'स्क्रैपर', polish: 'पॉलिश', paint: 'पेंट',
       tut0: 'डायोरामा को चारों तरफ घुमाने के लिए खाली जगह पर ड्रैग करें।',
       tut1: 'सॉफ्ट ब्रश (R) से किसी भी हिस्से की धूल साफ़ करें।',
       tut2: 'नीचे ट्रे से हिस्से को खींचकर चमकती आउटलाइन पर जोड़ें।',
-      galleryHeading: 'मेरी रीस्टोर्ड गैलरी', fbHeading: 'फ़ीडबैक भेजें',
+      galleryHeading: 'मेरी रीस्टोर्ड गैलरी', fbHeading: 'फ़ीडबैक भेजें', guideHeading: 'कैसे खेलें — हर स्टेप का गाइड',
     },
   };
+  const GUIDE_STEPS = [
+    { id: 'orbit', img: 'guide/guide-01-orbit.png', enTitle: '1. Inspect & Orbit 360°', hiTitle: '1. चारों तरफ देखें और घुमाएँ', enDesc: 'Drag empty background space to orbit. Pinch or scroll wheel to zoom. Double-tap to re-center camera.', hiDesc: 'खाली जगह पर ड्रैग करके 360° घुमाएँ। ज़ूम करने के लिए पिंच या स्क्रॉल करें। रीसेंट करने के लिए डबल-टैप करें।' },
+    { id: 'clean', img: 'guide/guide-02-clean.png', enTitle: '2. Clean 4 Surface Layers', hiTitle: '2. चारों लेयर साफ़ करें', enDesc: 'Best order: Soft Brush (R dust) → Rust Scraper (G rust) → Sponge Polish (B shine) → Paint Touch-Up (A coat).', hiDesc: 'सही क्रम: सॉफ्ट ब्रश (धूल) → स्क्रैपर (जंग) → पॉलिश (चमक) → पेंट (नया रंग)।' },
+    { id: 'puzzle', img: 'guide/guide-03-puzzle.png', enTitle: '3. Unlock Seized Latches', hiTitle: '3. जाम लॉक खोलें', enDesc: 'Locked tray parts need a quick oil spray, unscrew, or heat gun hold. Press & hold until the progress bar fills.', hiDesc: 'लॉक पार्ट के लिए तेल स्प्रे, स्क्रू खोलने या हीट गन बटन को 100% भरने तक दबाए रखें।' },
+    { id: 'snap', img: 'guide/guide-04-snap.png', enTitle: '4. Drag & Snap Parts', hiTitle: '4. हिस्से खींचकर जोड़ें', enDesc: 'Drag detached parts from the bottom tray onto their glowing green ghost outline. Amber means attach prerequisite first.', hiDesc: 'नीचे ट्रे से हिस्से को खींचकर चमकती हरी आउटलाइन पर छोड़ें। नारंगी आउटलाइन मतलब पहले वाला हिस्सा जोड़ें।' },
+    { id: 'reveal', img: 'guide/guide-05-reveal.png', enTitle: '5. Reveal & Share 9:16 Card', hiTitle: '5. पहले/बाद रिवील और शेयर करें', enDesc: 'Slide the Before/After wipe bar, claim optional 2× bonus coins, and tap Share 9:16 for a Reels/WhatsApp card!', hiDesc: 'स्लाइडर से पहले और बाद का फ़र्क देखें, 2× सिक्के पाएँ और 9:16 कार्ड शेयर करें!' },
+  ];
   function tr(key) { return (I18N[profile.lang] ?? I18N.en)[key] ?? key; }
   function applyLang() {
     $('btn-lang').textContent = profile.lang === 'hi' ? 'हि' : 'EN';
@@ -137,10 +144,12 @@
     $('btn-shop').textContent = tr('shop');
     $('btn-gallery').textContent = tr('gallery');
     $('btn-hint').textContent = tr('hint');
+    $('btn-guide').textContent = tr('guide');
     $('btn-feedback').textContent = tr('feedback');
     $('btn-showcase').textContent = tr('reveal');
     $('gallery-heading').textContent = tr('galleryHeading');
     $('fb-heading').textContent = tr('fbHeading');
+    $('guide-heading').textContent = tr('guideHeading');
     const labels = document.querySelectorAll('.stat .label');
     if (labels[0]) labels[0].textContent = tr('progress');
     if (labels[1]) labels[1].textContent = tr('coins');
@@ -1089,6 +1098,21 @@
   document.querySelectorAll('#star-picker .star-btn').forEach((b) => {
     b.addEventListener('click', () => { fbRating = Number(b.dataset.star); renderStarPicker(); haptic('light'); });
   });
+
+  function openGuideModal(focusStepId = '') {
+    const grid = $('guide-grid'); grid.innerHTML = '';
+    const isHi = profile.lang === 'hi';
+    for (const st of GUIDE_STEPS) {
+      const card = document.createElement('div');
+      card.className = `guide-card ${focusStepId === st.id ? 'highlight' : ''}`;
+      card.innerHTML = `<img src="${st.img}" alt="${st.enTitle}" loading="lazy" /><div class="guide-card-body"><strong>${isHi ? st.hiTitle : st.enTitle}</strong><p>${isHi ? st.hiDesc : st.enDesc}</p></div>`;
+      grid.appendChild(card);
+    }
+    $('guide-modal').classList.remove('hidden');
+  }
+  $('btn-guide').addEventListener('click', () => openGuideModal());
+  $('btn-puzzle-help').addEventListener('click', () => openGuideModal('puzzle'));
+  $('btn-close-guide').addEventListener('click', () => $('guide-modal').classList.add('hidden'));
 
   $('btn-gallery').addEventListener('click', () => { saveProfile(); renderGalleryModal(); $('gallery-modal').classList.remove('hidden'); });
   $('btn-close-gallery').addEventListener('click', () => $('gallery-modal').classList.add('hidden'));
