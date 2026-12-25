@@ -1,0 +1,47 @@
+{
+  "catalogVersion": 3,
+  "shelves": [
+    {
+      "id": "shelf_vintage_garage",
+      "title": "Vintage Garage",
+      "unlockCostCoins": 0,
+      "theme": "warm_garage",
+      "dioramaIds": ["diorama_001"]
+    },
+    {
+      "id": "shelf_old_study",
+      "title": "Old Study",
+      "unlockCostCoins": 200,
+      "theme": "library_amber",
+      "dioramaIds": ["diorama_002"]
+    },
+    {
+      "id": "shelf_street_stalls",
+      "title": "Street Stalls",
+      "unlockCostCoins": 450,
+      "theme": "sunset_street",
+      "dioramaIds": ["diorama_003"]
+    },
+    {
+      "id": "shelf_retro_cameras",
+      "title": "Retro Cameras",
+      "unlockCostCoins": 600,
+      "theme": "studio_neutral",
+      "dioramaIds": ["diorama_004"]
+    },
+    {
+      "id": "shelf_mini_temples",
+      "title": "Mini Temples",
+      "unlockCostCoins": 750,
+      "theme": "temple_morning",
+      "dioramaIds": ["diorama_005"]
+    },
+    {
+      "id": "shelf_classic_audio",
+      "title": "Classic Audio",
+      "unlockCostCoins": 900,
+      "theme": "library_amber",
+      "dioramaIds": ["diorama_006"]
+    }
+  ]
+}

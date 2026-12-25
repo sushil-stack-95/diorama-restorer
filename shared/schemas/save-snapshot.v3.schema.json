@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diorama-restorer.local/schemas/save-snapshot.v3.schema.json",
+  "title": "SaveSnapshot",
+  "type": "object",
+  "required": ["userId", "schemaVersion", "revision", "updatedAt", "coins", "stars", "completedIds", "unlockedShelfIds"],
+  "additionalProperties": false,
+  "properties": {
+    "userId": { "type": "string", "minLength": 4 },
+    "schemaVersion": { "type": "integer", "const": 3 },
+    "revision": { "type": "integer", "minimum": 0 },
+    "baseRevision": { "type": "integer", "minimum": 0 },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "coins": { "type": "integer", "minimum": 0 },
+    "stars": { "type": "integer", "minimum": 0 },
+    "completedIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string" }
+    },
+    "unlockedShelfIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string" }
+    },
+    "ownedEntitlements": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string" }
+    },
+    "activeBoosterExpiry": { "type": ["string", "null"], "format": "date-time" },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "sfxVolume": { "type": "number", "minimum": 0, "maximum": 1 },
+        "haptics": { "type": "string", "enum": ["off", "subtle", "full"] },
+        "leftHandedTray": { "type": "boolean" },
+        "reducedMotion": { "type": "boolean" },
+        "colorblindHints": { "type": "boolean" }
+      }
+    },
+    "inProgressState": {
+      "type": ["object", "null"],
+      "required": ["currentDioramaId", "snappedPartIds", "maskDeltas"],
+      "properties": {
+        "currentDioramaId": { "type": "string" },
+        "snappedPartIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        },
+        "solvedPuzzleIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string" }
+        },
+        "maskDeltas": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["width", "height", "channelMask", "rleBase64"],
+            "properties": {
+              "width": { "type": "integer", "minimum": 16, "maximum": 512 },
+              "height": { "type": "integer", "minimum": 16, "maximum": 512 },
+              "channelMask": { "type": "integer", "minimum": 1, "maximum": 15 },
+              "rleBase64": { "type": "string" },
+              "checksum": { "type": "string" }
+            }
+          }
+        },
+        "elapsedSec": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+<resources>
+    <style name="DioramaLaunchTheme" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/workshop_bg</item>
+        <item name="android:statusBarColor">@color/workshop_bg</item>
+        <item name="android:navigationBarColor">@color/workshop_bg</item>
+    </style>
+    <color name="workshop_bg">#171412</color>
+</resources>

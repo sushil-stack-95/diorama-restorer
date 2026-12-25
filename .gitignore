@@ -1,0 +1,17 @@
+# Secrets & local machine configs (NEVER commit)
+.env
+backend/.env
+backend/.env.production
+android_native/local.properties
+android_native/key.properties
+*.jks
+*.keystore
+
+# Build artifacts & dependencies
+node_modules/
+backend/data/
+android_native/.gradle/
+android_native/build/
+android_native/app/build/
+__pycache__/
+*.pyc

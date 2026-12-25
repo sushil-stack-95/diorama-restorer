@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Console — Diorama Restorer</title>
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <style>
+    :root {
+      --bg: #14110f;
+      --panel: #201b17;
+      --card: #28221d;
+      --border: #3d342c;
+      --text: #f3ede4;
+      --muted: #b0a496;
+      --mint: #3dd9b0;
+      --amber: #f3a64b;
+      --danger: #e2645a;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    .hidden { display: none !important; }
+
+    /* Login */
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-card {
+      width: min(390px, 100%); background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 26px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .login-card h1 { margin: 0; font-size: 20px; }
+    .login-card p { margin: 0; font-size: 13px; color: var(--muted); }
+    input, select {
+      background: #171412; color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 9px 11px; font-size: 13px; width: 100%;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--mint); }
+    button {
+      background: #2f2923; color: var(--text); border: 1px solid #4c4238;
+      border-radius: 9px; padding: 8px 13px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    button.primary { background: linear-gradient(135deg, #2ca98c, #1f7f6e); border-color: rgba(61, 217, 176, 0.6); }
+    button.danger { background: #4a2320; border-color: var(--danger); color: #ffd4d0; }
+    button.sm { padding: 5px 9px; font-size: 12px; }
+    .err { color: var(--danger); font-size: 12px; min-height: 16px; }
+
+    /* Layout */
+    .shell { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+    aside {
+      background: var(--panel); border-right: 1px solid var(--border); padding: 18px 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 15px; margin-bottom: 12px; }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    .tab-btn { text-align: left; background: transparent; border-color: transparent; color: var(--muted); }
+    .tab-btn.active { background: var(--card); border-color: var(--mint); color: var(--mint); }
+    .aside-foot { margin-top: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .aside-foot a { color: var(--muted); text-decoration: none; padding: 4px 6px; }
+    .aside-foot a:hover { color: var(--mint); }
+
+    main { padding: 22px; overflow-x: auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 10px; flex-wrap: wrap; }
+    .topbar h2 { margin: 0; font-size: 21px; }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: rgba(61, 217, 176, 0.14); color: var(--mint); border: 1px solid rgba(61, 217, 176, 0.4);
+    }
+    .badge.warn { background: rgba(243, 166, 75, 0.14); color: var(--amber); border-color: rgba(243, 166, 75, 0.4); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 13px; padding: 14px 16px; }
+    .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .kpi strong { display: block; font-size: 26px; margin-top: 4px; color: var(--text); }
+
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+    .card h3 { margin: 0 0 12px; font-size: 15px; color: var(--amber); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #2e2823; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+    tr:last-child td { border-bottom: none; }
+    code { background: #171412; padding: 2px 6px; border-radius: 6px; font-size: 12px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+    .check-row { display: flex; flex-wrap: wrap; gap: 16px; margin: 14px 0; font-size: 13px; }
+    .check-row label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+    .check-row input { width: auto; }
+    .toast { font-size: 12px; color: var(--mint); margin-left: 10px; }
+
+    @media (max-width: 780px) {
+      .shell { grid-template-columns: 1fr; }
+      aside { flex-direction: row; flex-wrap: wrap; border-right: none; border-bottom: 1px solid var(--border); }
+      .aside-foot { flex-direction: row; margin-top: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login View -->
+  <div id="login-view" class="login-wrap">
+    <form id="login-form" class="login-card">
+      <h1>Diorama Restorer Admin</h1>
+      <p>Sign in with your server <code>ADMIN_PASSWORD</code> to manage players, economy, remote config, ads, receipts, and telemetry.</p>
+      <input id="admin-pass" type="password" placeholder="Admin Password" autocomplete="current-password" required />
+      <button type="submit" class="primary">Sign In</button>
+      <div id="login-err" class="err"></div>
+      <a href="/" style="font-size:12px; color:var(--muted);">← Back to Landing Page</a>
+    </form>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="dash-view" class="shell hidden">
+    <aside>
+      <div class="brand"><img src="/icon.png" alt="" /><span>Admin Console</span></div>
+      <button class="tab-btn active" data-tab="overview">Overview</button>
+      <button class="tab-btn" data-tab="players">Players</button>
+      <button class="tab-btn" data-tab="catalog">Shelves &amp; Economy</button>
+      <button class="tab-btn" data-tab="config">Remote Config &amp; Ads</button>
+      <button class="tab-btn" data-tab="receipts">IAP / Receipts</button>
+      <button class="tab-btn" data-tab="telemetry">Telemetry</button>
+      <div class="aside-foot">
+        <a href="/" target="_blank">Landing Page ↗</a>
+        <a href="/play" target="_blank">Play Demo ↗</a>
+        <button id="btn-logout" class="sm">Logout</button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <h2 id="page-title">Overview</h2>
+        <div>
+          <span id="env-badge" class="badge">Live API</span>
+          <button id="btn-refresh" class="sm" style="margin-left:6px;">Refresh</button>
+          <span id="status-msg" class="toast"></span>
+        </div>
+      </div>
+
+      <!-- OVERVIEW -->
+      <section id="tab-overview">
+        <div class="kpi-grid">
+          <div class="kpi"><span class="label">Active Players</span><strong id="kpi-active">0</strong></div>
+          <div class="kpi"><span class="label">Deleted (GDPR)</span><strong id="kpi-deleted">0</strong></div>
+          <div class="kpi"><span class="label">Total Coin Supply</span><strong id="kpi-coins">0</strong></div>
+          <div class="kpi"><span class="label">IAP / Web Receipts</span><strong id="kpi-receipts">0</strong></div>
+          <div class="kpi"><span class="label">Telemetry Events</span><strong id="kpi-telemetry">0</strong></div>
+          <div class="kpi"><span class="label">Config Version</span><strong id="kpi-cfgver">-</strong></div>
+        </div>
+        <div class="card">
+          <h3>Quick Status</h3>
+          <div id="overview-status">Loading...</div>
+        </div>
+      </section>
+
+      <!-- PLAYERS -->
+      <section id="tab-players" class="hidden">
+        <div class="card">
+          <h3>Player Directory</h3>
+          <table>
+            <thead>
+              <tr><th>User ID</th><th>Coins</th><th>Stars</th><th>Completed</th><th>Entitlements</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="players-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CATALOG -->
+      <section id="tab-catalog" class="hidden">
+        <div class="card">
+          <h3>Shelf Unlock Pricing (Live Override)</h3>
+          <table>
+            <thead><tr><th>Shelf ID</th><th>Title</th><th>Dioramas</th><th>Unlock Cost (Coins)</th><th>Action</th></tr></thead>
+            <tbody id="shelves-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- REMOTE CONFIG -->
+      <section id="tab-config" class="hidden">
+        <div class="card">
+          <h3>Ad Pacing &amp; LiveOps Config</h3>
+          <form id="config-form">
+            <div class="form-grid">
+              <div class="field"><label>Intro Grace Dioramas (no interstitials)</label><input id="cfg-grace" type="number" min="0" max="20" /></div>
+              <div class="field"><label>Interstitial Cooldown (sec)</label><input id="cfg-cooldown" type="number" min="30" max="900" /></div>
+              <div class="field"><label>Hyper-Brush Duration (sec)</label><input id="cfg-hyper" type="number" min="5" max="120" /></div>
+            </div>
+            <div class="check-row">
+              <label><input id="cfg-testing" type="checkbox" /> AdMob Test Mode</label>
+              <label><input id="cfg-2x" type="checkbox" /> Rewarded 2× Coins</label>
+              <label><input id="cfg-reels" type="checkbox" /> Reels Export</label>
+              <label><input id="cfg-puzzles" type="checkbox" /> Micro-Puzzles</label>
+              <label><input id="cfg-cb" type="checkbox" /> Colorblind Hatch</label>
+            </div>
+            <button type="submit" class="primary">Save Live Config</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>AdMob &amp; Billing Integration Status (Secrets Redacted)</h3>
+          <div id="admob-summary" style="font-size:13px; color:var(--muted);"></div>
+        </div>
+      </section>
+
+      <!-- RECEIPTS -->
+      <section id="tab-receipts" class="hidden">
+        <div class="card">
+          <h3>IAP &amp; Razorpay Receipts</h3>
+          <table>
+            <thead><tr><th>Purchase Token</th><th>User ID</th><th>Product</th><th>Status</th><th>Verified At</th></tr></thead>
+            <tbody id="receipts-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TELEMETRY -->
+      <section id="tab-telemetry" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+            <h3 style="margin:0;">Recent Telemetry Events (Last 100)</h3>
+            <select id="tel-filter" style="width:210px;">
+              <option value="">All Events</option>
+              <option value="diorama_start">diorama_start</option>
+              <option value="diorama_complete">diorama_complete</option>
+              <option value="part_snapped">part_snapped</option>
+              <option value="micro_puzzle_complete">micro_puzzle_complete</option>
+              <option value="rewarded_ad_watched">rewarded_ad_watched</option>
+              <option value="perf_frame_drop">perf_frame_drop</option>
+            </select>
+          </div>
+          <table>
+            <thead><tr><th>Event</th><th>User</th><th>Payload</th><th>Time</th></tr></thead>
+            <tbody id="telemetry-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const TOKEN_KEY = 'dr_admin_jwt';
+    let token = sessionStorage.getItem(TOKEN_KEY) || '';
+    let activeTab = 'overview';
+
+    const $ = (id) => document.getElementById(id);
+    function toast(msg) { $('status-msg').textContent = msg; setTimeout(() => { if ($('status-msg').textContent === msg) $('status-msg').textContent = ''; }, 2600); }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        ...opts,
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(opts.headers || {}) },
+      });
+      if (res.status === 401) { logout(); throw new Error('Unauthorized'); }
+      return res.json();
+    }
+
+    function showDash() {
+      $('login-view').classList.add('hidden');
+      $('dash-view').classList.remove('hidden');
+      loadTab(activeTab);
+    }
+
+    function logout() {
+      token = ''; sessionStorage.removeItem(TOKEN_KEY);
+      $('dash-view').classList.add('hidden');
+      $('login-view').classList.remove('hidden');
+    }
+
+    $('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('login-err').textContent = '';
+      try {
+        const res = await fetch('/v1/admin/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: $('admin-pass').value }),
+        });
+        const data = await res.json();
+        if (!res.ok) { $('login-err').textContent = data.error || 'Login failed'; return; }
+        token = data.adminToken;
+        sessionStorage.setItem(TOKEN_KEY, token);
+        $('admin-pass').value = '';
+        showDash();
+      } catch { $('login-err').textContent = 'Network error'; }
+    });
+
+    $('btn-logout').addEventListener('click', logout);
+    $('btn-refresh').addEventListener('click', () => loadTab(activeTab));
+    $('tel-filter').addEventListener('change', () => loadTab('telemetry'));
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('main section').forEach((s) => s.classList.toggle('hidden', s.id !== `tab-${activeTab}`));
+        $('page-title').textContent = btn.textContent;
+        loadTab(activeTab);
+      });
+    });
+
+    async function loadTab(tab) {
+      try {
+        if (tab === 'overview') {
+          const d = await api('/v1/admin/overview');
+          $('kpi-active').textContent = d.playersActive;
+          $('kpi-deleted').textContent = d.playersDeleted;
+          $('kpi-coins').textContent = d.totalCoinsBalance;
+          $('kpi-receipts').textContent = d.receiptsCount;
+          $('kpi-telemetry').textContent = d.telemetryCount;
+          $('kpi-cfgver').textContent = `v${d.config.configVersion}`;
+          $('env-badge').textContent = d.config.ads.isTesting ? 'AdMob: TEST MODE' : 'AdMob: PROD IDS';
+          $('env-badge').className = `badge ${d.config.ads.isTesting ? 'warn' : ''}`;
+          $('overview-status').innerHTML = `
+            <p style="margin:4px 0;"><strong>Android APK Download:</strong> ${d.apkAvailable ? '✅ Available at <code>/download/diorama-restorer.apk</code>' : '⚠️ Not built yet'}</p>
+            <p style="margin:4px 0;"><strong>Android Billing Provider:</strong> <code>${d.config.billing.androidStoreProvider}</code></p>
+            <p style="margin:4px 0;"><strong>Web Razorpay Enabled:</strong> ${d.config.billing.webStoreRazorpayEnabled ? '✅ Configured' : '⚪ Disabled (env empty)'}</p>
+            <p style="margin:4px 0;"><strong>Shelves Live:</strong> ${d.shelves.map((s) => `${s.title} (${s.unlockCostCoins}c)`).join(' · ')}</p>
+          `;
+        } else if (tab === 'players') {
+          const d = await api('/v1/admin/players');
+          $('players-body').innerHTML = d.players.length === 0
+            ? '<tr><td colspan="7" style="color:var(--muted);">No players registered yet. Play /play or connect Android app to populate.</td></tr>'
+            : d.players.map((p) => `
+              <tr>
+                <td><code>${p.userId}</code></td>
+                <td>${p.coins}</td>
+                <td>${p.stars}</td>
+                <td>${p.completedIds.length}</td>
+                <td>${p.entitlements.join(', ') || '-'}</td>
+                <td>${p.deletedAt ? 'Deleted' : 'Active'}</td>
+                <td>${p.deletedAt ? '-' : `<button class="sm" onclick="grantCoins('${p.userId}')">+100c</button> <button class="sm danger" onclick="delPlayer('${p.userId}')">Delete</button>`}</td>
+              </tr>`).join('');
+        } else if (tab === 'catalog') {
+          const d = await api('/v1/admin/catalog');
+          $('shelves-body').innerHTML = d.shelves.map((s) => `
+            <tr>
+              <td><code>${s.id}</code></td>
+              <td>${s.title}</td>
+              <td>${s.dioramaIds.join(', ')}</td>
+              <td><input id="cost-${s.id}" type="number" min="0" value="${s.unlockCostCoins}" style="width:110px;" /></td>
+              <td><button class="sm primary" onclick="saveShelf('${s.id}')">Save</button></td>
+            </tr>`).join('');
+        } else if (tab === 'config') {
+          const c = await api('/v1/admin/config');
+          $('cfg-grace').value = c.ads.introGraceDioramas;
+          $('cfg-cooldown').value = c.ads.interstitialCooldownSec;
+          $('cfg-hyper').value = c.ads.hyperBrushDurationSec;
+          $('cfg-testing').checked = c.ads.isTesting;
+          $('cfg-2x').checked = c.ads.rewarded2xEnabled;
+          $('cfg-reels').checked = c.featureFlags.reelsExportEnabled;
+          $('cfg-puzzles').checked = c.featureFlags.microPuzzlesEnabled;
+          $('cfg-cb').checked = c.featureFlags.colorblindHintHatch;
+          $('admob-summary').innerHTML = `
+            <p><strong>App ID:</strong> <code>${c.ads.admob.appId}</code></p>
+            <p><strong>Banner:</strong> <code>${c.ads.admob.banner}</code></p>
+            <p><strong>Interstitial:</strong> <code>${c.ads.admob.interstitial}</code></p>
+            <p><strong>Rewarded:</strong> <code>${c.ads.admob.rewarded}</code></p>
+            <p><strong>Razorpay Key ID (Web Store Only):</strong> <code>${c.billing.razorpayKeyId || 'not configured'}</code></p>
+          `;
+        } else if (tab === 'receipts') {
+          const d = await api('/v1/admin/receipts');
+          $('receipts-body').innerHTML = d.receipts.length === 0
+            ? '<tr><td colspan="5" style="color:var(--muted);">No receipts recorded yet.</td></tr>'
+            : d.receipts.map((r) => `
+              <tr><td><code>${r.purchaseToken}</code></td><td><code>${r.userId}</code></td><td>${r.productId}</td><td>${r.status}</td><td>${r.verifiedAt}</td></tr>
+            `).join('');
+        } else if (tab === 'telemetry') {
+          const filter = $('tel-filter').value;
+          const d = await api(`/v1/admin/telemetry${filter ? `?eventName=${encodeURIComponent(filter)}` : ''}`);
+          $('telemetry-body').innerHTML = d.events.length === 0
+            ? '<tr><td colspan="4" style="color:var(--muted);">No telemetry events ingested yet.</td></tr>'
+            : d.events.map((ev) => `
+              <tr><td><code>${ev.eventName}</code></td><td><code>${ev.userId || 'anon'}</code></td><td><code>${JSON.stringify(ev.payload)}</code></td><td>${ev.ingestedAt}</td></tr>
+            `).join('');
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    $('config-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await api('/v1/admin/config', {
+        method: 'PUT',
+        body: JSON.stringify({
+          introGraceDioramas: Number($('cfg-grace').value),
+          interstitialCooldownSec: Number($('cfg-cooldown').value),
+          hyperBrushDurationSec: Number($('cfg-hyper').value),
+          isTesting: $('cfg-testing').checked,
+          rewarded2xEnabled: $('cfg-2x').checked,
+          reelsExportEnabled: $('cfg-reels').checked,
+          microPuzzlesEnabled: $('cfg-puzzles').checked,
+          colorblindHintHatch: $('cfg-cb').checked,
+        }),
+      });
+      toast('Live config saved');
+      loadTab('config');
+    });
+
+    window.saveShelf = async (id) => {
+      const cost = Number($(`cost-${id}`).value);
+      await api(`/v1/admin/catalog/shelves/${id}`, { method: 'PUT', body: JSON.stringify({ unlockCostCoins: cost }) });
+      toast(`Updated ${id} -> ${cost}c`);
+    };
+    window.grantCoins = async (userId) => {
+      await api(`/v1/admin/players/${userId}/grant-coins`, { method: 'POST', body: JSON.stringify({ deltaCoins: 100, note: 'admin_panel' }) });
+      toast('Granted +100 coins'); loadTab('players');
+    };
+    window.delPlayer = async (userId) => {
+      if (!confirm(`Anonymize & delete player ${userId}?`)) return;
+      await api(`/v1/admin/players/${userId}`, { method: 'DELETE' });
+      toast('Player deleted'); loadTab('players');
+    };
+
+    if (token) showDash();
+  </script>
+</body>
+</html>

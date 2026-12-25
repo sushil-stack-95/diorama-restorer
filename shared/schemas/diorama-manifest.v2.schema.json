@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://diorama-restorer.local/schemas/diorama-manifest.v2.schema.json",
+  "title": "DioramaManifest",
+  "type": "object",
+  "required": ["id", "title", "shelfId", "bundleKey", "version", "cameraRadius", "bundledInBaseApp", "parts"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^diorama_[0-9]{3,}$" },
+    "title": { "type": "string", "minLength": 2, "maxLength": 64 },
+    "shelfId": { "type": "string", "pattern": "^shelf_[a-z0-9_]+$" },
+    "bundleKey": { "type": "string", "minLength": 3 },
+    "version": { "type": "integer", "minimum": 1 },
+    "cameraRadius": { "type": "number", "exclusiveMinimum": 0, "maximum": 20 },
+    "bundledInBaseApp": { "type": "boolean" },
+    "estimatedSeconds": { "type": "integer", "minimum": 20, "maximum": 600 },
+    "completionBonusCoins": { "type": "integer", "minimum": 0 },
+    "lightingPreset": {
+      "type": "string",
+      "enum": ["warm_garage", "library_amber", "sunset_street", "temple_morning", "studio_neutral"]
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": ["partId", "displayName", "socketId", "material", "stages", "cleanThreshold", "rewardCoins"],
+        "additionalProperties": false,
+        "properties": {
+          "partId": { "type": "string", "pattern": "^part_[a-z0-9_]+$" },
+          "displayName": { "type": "string", "minLength": 2, "maxLength": 48 },
+          "socketId": { "type": "string", "pattern": "^socket_[a-z0-9_]+$" },
+          "material": {
+            "type": "string",
+            "enum": ["painted_metal", "chrome", "wood", "glass", "ceramic", "rubber", "fabric"]
+          },
+          "stages": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": ["dust", "rust", "polish", "paint"]
+            }
+          },
+          "initialMaskLevels": {
+            "type": "object",
+            "properties": {
+              "dust": { "type": "number", "minimum": 0, "maximum": 1 },
+              "rust": { "type": "number", "minimum": 0, "maximum": 1 },
+              "polish": { "type": "number", "minimum": 0, "maximum": 1 },
+              "paint": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          },
+          "cleanThreshold": { "type": "number", "minimum": 0.5, "maximum": 1.0 },
+          "rewardCoins": { "type": "integer", "minimum": 0 },
+          "dependsOn": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^part_[a-z0-9_]+$" }
+          },
+          "startsDetached": { "type": "boolean" },
+          "snapToleranceRadius": { "type": "number", "exclusiveMinimum": 0, "maximum": 2.0 },
+          "snapAngleThresholdDeg": { "type": "number", "exclusiveMinimum": 0, "maximum": 90 },
+          "puzzle": {
+            "type": ["object", "null"],
+            "properties": {
+              "puzzleId": { "type": "string" },
+              "type": { "type": "string", "enum": ["wd40_spray", "heat_gun", "unscrew_latch"] },
+              "holdDurationSec": { "type": "number", "minimum": 0.5, "maximum": 10 },
+              "label": { "type": "string" }
+            },
+            "required": ["puzzleId", "type", "label"]
+          }
+        }
+      }
+    }
+  }
+}

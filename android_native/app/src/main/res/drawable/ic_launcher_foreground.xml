@@ -1,0 +1,39 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Stylized mint-teal restoration brush & gleam on cozy vintage body -->
+    <path
+        android:fillColor="#3DD9B0"
+        android:pathData="M28,62 C28,50 40,46 50,48 L56,58 L67,58 C71,44 68,36 67,32 L74,33 C78,44 76,58 72,66 L32,66 Z" />
+    <!-- Wheels -->
+    <path
+        android:fillColor="#1D1A18"
+        android:pathData="M36,68a9,9 0,1 0,0.01 0z" />
+    <path
+        android:fillColor="#CFD8DC"
+        android:pathData="M36,68a3.8,3.8 0,1 0,0.01 0z" />
+    <path
+        android:fillColor="#1D1A18"
+        android:pathData="M71,68a9,9 0,1 0,0.01 0z" />
+    <path
+        android:fillColor="#CFD8DC"
+        android:pathData="M71,68a3.8,3.8 0,1 0,0.01 0z" />
+    <!-- Vintage saddle -->
+    <path
+        android:fillColor="#B86B3B"
+        android:pathData="M37,43 h18 a4,4 0,0 1,0 8 h-18 a4,4 0,0 1,0 -8 z" />
+    <!-- Brass headlight -->
+    <path
+        android:fillColor="#F3A64B"
+        android:pathData="M75,36a4.5,4.5 0,1 0,0.01 0z" />
+    <!-- 4-point shine sparkle (top-left) -->
+    <path
+        android:fillColor="#FDE8A6"
+        android:pathData="M32,26 L34.2,31.8 L40,34 L34.2,36.2 L32,42 L29.8,36.2 L24,34 L29.8,31.8 Z" />
+    <!-- Small shine sparkle (top-right) -->
+    <path
+        android:fillColor="#3DD9B0"
+        android:pathData="M80,22 L81.4,25.6 L85,27 L81.4,28.4 L80,32 L78.6,28.4 L75,27 L78.6,25.6 Z" />
+</vector>

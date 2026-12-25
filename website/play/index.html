@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Diorama Restorer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="brand">
+        <button id="btn-shelves" class="icon-btn" title="Switch shelf or diorama">Shelves</button>
+        <button id="btn-shop" class="icon-btn" title="Tool Skins & Daily Bonus">Shop</button>
+        <h1 id="diorama-title">Vintage Scooter</h1>
+        <span id="state-pill" class="state-pill">InspectOrbit</span>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="label">Progress</span>
+          <strong id="progress-val">0%</strong>
+        </div>
+        <div class="stat">
+          <span class="label">Coins</span>
+          <strong id="coins-val">0</strong>
+        </div>
+        <div class="stat stars-stat">
+          <span class="label">Stars</span>
+          <strong id="stars-val">0/18</strong>
+        </div>
+        <button id="btn-hint" class="icon-btn" title="Pulse unfinished parts (H)">Hint</button>
+        <button id="btn-reels" class="icon-btn" title="Toggle 9:16 Reels/Shorts preview frame">9:16</button>
+        <button id="btn-showcase" class="icon-btn accent" title="Before/After Preview">Reveal</button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="stage-wrap">
+      <div id="viewport-frame" class="viewport-frame">
+        <canvas id="scene" width="1280" height="720"></canvas>
+
+        <!-- Non-blocking 3-Step Interactive Tutorial Banner -->
+        <div id="tutorial-banner" class="tutorial-banner hidden">
+          <div class="tut-body">
+            <span id="tut-step-badge" class="badge">STEP 1/3</span>
+            <span id="tut-text">Drag the empty background to orbit around the diorama.</span>
+          </div>
+          <button id="btn-tut-skip" class="mini-btn">Skip</button>
+        </div>
+
+        <div id="hint-toast" class="toast hidden"></div>
+
+        <!-- Micro-Puzzle Overlay -->
+        <div id="puzzle-overlay" class="puzzle-card hidden">
+          <div id="puzzle-title" class="puzzle-title">Seized Latch Detected</div>
+          <p id="puzzle-label">Hold to spray oil and loosen rusted latch</p>
+          <div class="puzzle-bar"><div id="puzzle-fill" class="puzzle-fill"></div></div>
+          <div class="puzzle-actions">
+            <button id="btn-puzzle-hold" class="hold-btn">Hold to Unlock</button>
+            <button id="btn-puzzle-cancel" class="icon-btn">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Completion & Before/After Showcase -->
+        <div id="showcase-panel" class="showcase-panel hidden">
+          <div class="showcase-header">
+            <strong id="showcase-title">Before / After Preview</strong>
+            <span id="showcase-stars">☆☆☆</span>
+          </div>
+          <label class="wipe-control">
+            <span>After</span>
+            <input id="wipe-slider" type="range" min="0" max="100" value="0" />
+            <span>Before</span>
+          </label>
+          <div class="showcase-actions">
+            <button id="btn-turntable" class="icon-btn active">Turntable</button>
+            <button id="btn-share-card" class="icon-btn">Share 9:16</button>
+            <button id="btn-double-coins" class="icon-btn accent hidden">2× Coins (Ad)</button>
+            <button id="btn-next-shelf" class="icon-btn accent hidden">Next Shelf</button>
+            <button id="btn-close-showcase" class="icon-btn">Continue</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Side Inspector -->
+      <aside class="part-inspector">
+        <div class="panel-title">Parts &amp; Dependencies</div>
+        <ul id="part-list" class="part-list"></ul>
+        <div class="toggles">
+          <label><input type="checkbox" id="chk-colorblind" /> Colorblind Hatch Hints</label>
+          <label><input type="checkbox" id="chk-lefty" /> Left-Handed Tray</label>
+          <label><input type="checkbox" id="chk-audio" checked /> ASMR Audio</label>
+          <label><input type="checkbox" id="chk-ambient" /> Cozy Ambient Rain</label>
+          <label><input type="checkbox" id="chk-haptics" checked /> Phone Haptics</label>
+        </div>
+        <div class="sync-row">
+          <span id="sync-status">Offline save ready</span>
+          <button id="btn-reset" class="mini-btn">Reset Level</button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Tool & Tray Dock -->
+    <footer class="bottom-dock">
+      <div class="tool-bar" role="toolbar" aria-label="Restoration Tools">
+        <button class="tool-btn" data-tool="orbit" title="Orbit camera (1)">
+          <span class="dot orbit"></span><span>Orbit</span>
+        </button>
+        <button class="tool-btn active" data-tool="dust" title="R Channel — Soft Brush (2)">
+          <span class="dot dust"></span><span>Brush <small>R</small></span>
+        </button>
+        <button class="tool-btn" data-tool="rust" title="G Channel — Rust Scraper (3)">
+          <span class="dot rust"></span><span>Scraper <small>G</small></span>
+        </button>
+        <button class="tool-btn" data-tool="polish" title="B Channel — Sponge Polish (4)">
+          <span class="dot polish"></span><span>Polish <small>B</small></span>
+        </button>
+        <button class="tool-btn" data-tool="paint" title="A Channel — Paint Touch-Up (5)">
+          <span class="dot paint"></span><span>Paint <small>A</small></span>
+        </button>
+        <button class="tool-btn" id="btn-boost" title="Optional 30s Hyper-Brush bonus">
+          <span class="dot boost"></span><span id="boost-label">Hyper 30s</span>
+        </button>
+      </div>
+
+      <div id="part-tray" class="part-tray" aria-label="Detached Parts Tray"></div>
+
+      <div class="mobile-controls">
+        <button id="mob-cb" class="mini-btn">Hatch</button>
+        <button id="mob-lefty" class="mini-btn">Lefty</button>
+        <button id="mob-audio" class="mini-btn active">Audio</button>
+        <button id="mob-ambient" class="mini-btn">Rain</button>
+        <button id="mob-haptics" class="mini-btn active">Haptics</button>
+        <button id="mob-reset" class="mini-btn">Reset</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Shelf Select Modal -->
+  <div id="shelf-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Shelf Select">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge">WORKSHOP SHELVES</span>
+          <h2>Choose a Diorama (6)</h2>
+        </div>
+        <div class="modal-stats">
+          <span id="modal-coins" class="coin-pill">0 coins</span>
+          <button id="btn-close-shelves" class="icon-btn">Close</button>
+        </div>
+      </div>
+      <div id="shelf-grid" class="shelf-grid"></div>
+      <div class="modal-footer">
+        <span class="footer-note">Closed Testing Preview v0.3.0 · Offline-first local saves enabled</span>
+        <button id="btn-replay-tutorial" class="mini-btn">Replay Tutorial</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tool Skin Shop & Daily Bonus Modal -->
+  <div id="shop-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Workshop Shop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge">WORKSHOP SHOP</span>
+          <h2>Tool Skins &amp; Daily Bonus</h2>
+        </div>
+        <div class="modal-stats">
+          <span id="shop-coins" class="coin-pill">0 coins</span>
+          <button id="btn-close-shop" class="icon-btn">Close</button>
+        </div>
+      </div>
+      <div class="daily-card">
+        <div>
+          <strong>Daily Cozy Workshop Bonus</strong>
+          <div id="daily-meta" class="footer-note">Claim +50 coins once every day!</div>
+        </div>
+        <button id="btn-claim-daily" class="icon-btn accent">Claim +50</button>
+      </div>
+      <div id="skin-grid" class="shelf-grid"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: diorama-restorer-app
+    restart: unless-stopped
+    ports:
+      - "${PORT:-4000}:4000"
+    env_file:
+      - backend/.env
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
+
+  db:
+    image: mysql:8.4
+    container_name: diorama-restorer-db
+    restart: unless-stopped
+    profiles: ["with-db"]
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-diorama_restorer}
+      MYSQL_USER: ${MYSQL_USER:-diorama}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-me-strong-db-password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me-strong-root-password}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/migrations/001_initial_schema.sql:/docker-entrypoint-initdb.d/001_initial_schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-change-me-strong-root-password}"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql_data:
