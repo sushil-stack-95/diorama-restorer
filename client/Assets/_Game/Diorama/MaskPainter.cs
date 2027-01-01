@@ -28,7 +28,13 @@ namespace DioramaRestorer.Diorama
         private InitialMaskLevels _initialLevels = new();
 
         public RenderTexture ActiveMaskTexture => _maskRT;
+
+        public void ConfigureBrushMaterial(Material material)
+        {
+            brushBlitMaterial = material;
+        }
         public event Action<float> OnProgressChanged;
+        public event Action<string, float> OnStageProgressChanged;
 
         private static RenderTexture EnsureSharedScratch()
         {
@@ -126,6 +132,18 @@ namespace DioramaRestorer.Diorama
             }
 
             UpdateCpuMirror(uv, tool, effectiveStrength, targetValue, effectiveRadiusUV);
+
+            // Publish the affected stage immediately so restoration-gated assembly
+            // observes live brush progress instead of waiting for an external poll.
+            string stage = tool switch
+            {
+                RestorationTool.SoftBrush => "dust",
+                RestorationTool.RustScraper => "rust",
+                RestorationTool.SpongePolish => "polish",
+                RestorationTool.PaintTouchUp => "paint",
+                _ => null
+            };
+            if (stage != null) ComputeStageCompletion(stage);
         }
 
         private void UpdateCpuMirror(Vector2 uv, RestorationTool tool, float strength, float targetValue, float radiusUV)
@@ -192,6 +210,7 @@ namespace DioramaRestorer.Diorama
 
             float pct = sum / _mirrorGrid.Length;
             OnProgressChanged?.Invoke(pct);
+            OnStageProgressChanged?.Invoke(stage, pct);
             return pct;
         }
 

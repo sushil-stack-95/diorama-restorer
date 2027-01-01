@@ -293,7 +293,8 @@ describe('Diorama Restorer API v1.2 — QA Regression Suite', () => {
     // Live overview
     const ov = await req('/v1/admin/overview', { headers: adminHeaders });
     assert.equal(ov.status, 200);
-    assert.equal(ov.body.apkAvailable, true);
+    const expectedApkPath = path.resolve(process.cwd(), '../android_native/app/build/outputs/apk/release/app-release.apk');
+    assert.equal(ov.body.apkAvailable, fs.existsSync(expectedApkPath));
 
     // Update remote config live & verify GET /v1/config reflects it
     const updCfg = await req('/v1/admin/config', {
