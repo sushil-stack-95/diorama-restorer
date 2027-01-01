@@ -59,6 +59,7 @@ namespace DioramaRestorer.Diorama
         private readonly Dictionary<string, float> _stageProgress = new();
 
         public event Action<PartController> OnPartSnapped;
+        public event Action OnManifestBound;
         public event Action<PartController, string> OnSnapBlocked;
 
         public void Bind(PartManifest manifest, SnapSocket socket)
@@ -73,6 +74,7 @@ namespace DioramaRestorer.Diorama
                 socket.ConfigureFromManifest(manifest);
                 if (IsSnapped) socket.IsOccupied = true;
             }
+            OnManifestBound?.Invoke();
         }
 
         public void UpdateStageProgress(string stage, float progress)
