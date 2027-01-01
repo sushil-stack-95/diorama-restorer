@@ -240,8 +240,9 @@ namespace DioramaRestorer.Editor
             {
                 int p = a * (widthSegments + 1) + w;
                 int q = p + widthSegments + 1;
-                triangles[ti++] = p; triangles[ti++] = p + 1; triangles[ti++] = q;
-                triangles[ti++] = p + 1; triangles[ti++] = q + 1; triangles[ti++] = q;
+                // Reverse winding so the visible outer fender surface faces away from the wheel.
+                triangles[ti++] = p; triangles[ti++] = q; triangles[ti++] = p + 1;
+                triangles[ti++] = p + 1; triangles[ti++] = q; triangles[ti++] = q + 1;
             }
 
             var mesh = new Mesh { name = name.Replace(" ", "_") };
