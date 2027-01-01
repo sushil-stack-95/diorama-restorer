@@ -90,3 +90,9 @@ The saddle has been lifted above the formed rear cowl and now sits on a pair of 
 The fuel filler assembly has been moved from the top centreline beneath the saddle to the visible outer side of the rear cowl, with its ring, cap and centre fastener reoriented to face outward. This keeps the filler detail readable after the saddle height correction.
 
 These are proportion and detail-placement refinements based on the generator's current coordinate layout. The final seat clearance, rail attachment points, filler visibility and side-panel intersection still need Unity camera-angle inspection; Unity compilation and rendered-scene QA remain pending.
+
+## Starter workshop structural validation
+
+After generating the starter scene, run **Diorama Restorer → Validate Starter Workshop Scene** from the Unity Editor. The validator opens the generated workshop scene and checks that the primary wheel, body, saddle and headlamp renderers exist, confirms the main camera object is present, reports front/rear tyre-to-floor contact gaps, and checks the vertical bounds clearance between the saddle and rear cowl.
+
+This is a structural/bounds sanity check, not a substitute for rendered visual inspection. Material appearance, mesh normals, occlusion from the intended camera, reflections, shadows and actual play-mode behaviour still require opening the scene in Unity and inspecting it.
