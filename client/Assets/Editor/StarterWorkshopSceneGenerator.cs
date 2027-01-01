@@ -1147,6 +1147,93 @@ namespace DioramaRestorer.Editor
                     new Vector3(0.009f, 0.009f, 0.006f),
                     Quaternion.identity, chrome);
             }
+
+            // Pass 1: add a formed red lens and shallow optical ribs to the rear lamp.
+            var tailRed = MakeMaterial("Scooter - Tail Lamp Ruby Lens",
+                new Color(0.62f, 0.018f, 0.025f), 0.12f, 0.78f);
+            tailRed.EnableKeyword("_EMISSION");
+            tailRed.SetColor("_EmissionColor", new Color(0.22f, 0.006f, 0.008f));
+            CreatePart(root, "Rear Tail Lamp Ruby Lens", PrimitiveType.Cube,
+                new Vector3(0f, 1.12f, 1.192f), new Vector3(0.125f, 0.058f, 0.012f),
+                Quaternion.identity, tailRed);
+            for (int rib = -1; rib <= 1; rib++)
+            {
+                CreatePart(root, "Rear Tail Lamp Lens Flute " + rib, PrimitiveType.Cube,
+                    new Vector3(rib * 0.034f, 1.12f, 1.201f),
+                    new Vector3(0.006f, 0.044f, 0.003f),
+                    Quaternion.identity, darkMetal);
+            }
+
+            // Pass 2: rear amber indicators sit on short metal stalks outside the cowl.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 lampPoint = new Vector3(side * 0.36f, 1.045f, 1.02f);
+                CreateRodBetween(root, "Rear Indicator Stalk " + side,
+                    new Vector3(side * 0.245f, 1.055f, 0.91f), lampPoint, 0.012f, darkMetal);
+                CreatePart(root, "Rear Indicator Mount Collar " + side, PrimitiveType.Cylinder,
+                    new Vector3(side * 0.27f, 1.052f, 0.94f),
+                    new Vector3(0.022f, 0.012f, 0.022f),
+                    Quaternion.Euler(90f, 0f, 0f), chrome);
+                CreatePart(root, "Rear Indicator Lens " + side, PrimitiveType.Sphere,
+                    lampPoint, new Vector3(0.065f, 0.052f, 0.055f),
+                    Quaternion.identity, amber);
+                CreatePart(root, "Rear Indicator Bezel " + side, PrimitiveType.Cylinder,
+                    lampPoint + new Vector3(0f, 0f, 0.035f),
+                    new Vector3(0.064f, 0.012f, 0.064f),
+                    Quaternion.Euler(90f, 0f, 0f), darkMetal);
+            }
+
+            // Pass 3: front indicator bezels and retaining screws finish the lamp pods.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 indicator = new Vector3(side * 0.28f, 1.34f, -0.66f);
+                CreatePart(root, "Front Indicator Chrome Bezel " + side, PrimitiveType.Cylinder,
+                    indicator + new Vector3(0f, 0f, -0.018f),
+                    new Vector3(0.078f, 0.012f, 0.072f),
+                    Quaternion.Euler(90f, 0f, 0f), chrome);
+                CreatePart(root, "Front Indicator Retainer " + side, PrimitiveType.Sphere,
+                    indicator + new Vector3(0f, -0.047f, -0.024f),
+                    new Vector3(0.008f, 0.008f, 0.006f),
+                    Quaternion.identity, darkMetal);
+            }
+
+            // Pass 4: paired front mudguard stays bridge the fork to the formed fender.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 forkMount = new Vector3(side * 0.105f, 0.62f, -0.78f);
+                Vector3 fenderMount = new Vector3(side * 0.205f, 0.68f, -0.61f);
+                CreateRodBetween(root, "Front Mudguard Stay " + side,
+                    forkMount, fenderMount, 0.009f, chrome);
+                CreatePart(root, "Front Mudguard Stay Fork Bolt " + side,
+                    PrimitiveType.Cylinder, forkMount,
+                    new Vector3(0.016f, 0.009f, 0.016f),
+                    Quaternion.Euler(90f, 0f, 0f), darkMetal);
+                CreatePart(root, "Front Mudguard Stay Fender Bolt " + side,
+                    PrimitiveType.Sphere, fenderMount,
+                    new Vector3(0.012f, 0.012f, 0.012f),
+                    Quaternion.identity, chrome);
+            }
+
+            // Pass 5: small pressed-metal cowl badge plates and perimeter fasteners.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreatePart(root, "Rear Cowl Side Badge Plate " + side, PrimitiveType.Cube,
+                    new Vector3(side * 0.454f, 1.075f, 0.66f),
+                    new Vector3(0.014f, 0.075f, 0.145f),
+                    Quaternion.Euler(0f, side * 8f, 0f), darkMetal);
+                CreatePart(root, "Rear Cowl Side Badge Inset " + side, PrimitiveType.Cube,
+                    new Vector3(side * 0.464f, 1.075f, 0.66f),
+                    new Vector3(0.006f, 0.045f, 0.105f),
+                    Quaternion.Euler(0f, side * 8f, 0f), chrome);
+                for (int end = -1; end <= 1; end += 2)
+                {
+                    CreatePart(root, "Rear Cowl Side Badge Screw " + side + " " + end,
+                        PrimitiveType.Sphere,
+                        new Vector3(side * 0.471f, 1.075f + end * 0.027f, 0.66f),
+                        new Vector3(0.006f, 0.006f, 0.006f),
+                        Quaternion.identity, amber);
+                }
+            }
         }
 
         private static void AddScooterDecalsAndWear(Transform root, Material paint,
