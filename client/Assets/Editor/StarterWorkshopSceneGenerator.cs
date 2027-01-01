@@ -338,7 +338,7 @@ namespace DioramaRestorer.Editor
         }
 
         private static void AddScooterDetails(Transform root, Material chrome, Material paint,
-            Material rubber, Material amber)
+            Material rubber, Material amber, Material darkHardware)
         {
             // Rear twin shock absorbers.
             for (int side = -1; side <= 1; side += 2)
