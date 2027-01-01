@@ -38,3 +38,9 @@ These are material parameter refinements, not a replacement for authored PBR tex
 The workshop generator now creates small deterministic surface textures in `Assets/_Game/Art/Textures/` for enamel paint, rubber, leather, wood and concrete. Each applicable material receives a subtle greyscale albedo modulation map and a generated normal map; rubber and leather use stronger surface variation than the painted bodywork. The generator imports normal textures with Unity's Normal Map texture type before assigning them to the material.
 
 These are procedural micro-surface breakup maps, not bespoke scanned materials or finished UV-authored assets. The maps are intentionally subtle and tileable; inspect scale and intensity on the generated scooter in Unity, especially on curved meshes and small parts. Chrome and polished metal are left texture-free so their reflection response is not blurred by unnecessary surface noise. The scene still needs Unity Editor compilation and visual QA.
+
+## Vintage scooter decals and controlled wear
+
+The starter scooter generator now adds a restrained fictional **AUREL 150** model identity: a small inset front badge, fine ivory/gold pinstripes, and a compact rear-cowl service label. These are generated as scene-level details using TextMeshPro and simple geometry, so no third-party scooter logo or external decal image is required.
+
+A few muted edge accents suggest light handling wear around exposed panel edges. Wear is intentionally sparse; it is not a full damage, chipped-paint, or weathering simulation. Review decal placement, text scale, orientation and material contrast in the Unity Editor camera before treating the pass as final. TextMeshPro's default font asset and shader availability should also be confirmed in the target Unity installation.
