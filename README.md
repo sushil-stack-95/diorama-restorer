@@ -187,3 +187,8 @@ The procedural front shield, footboard, rear cowl and wheel-fender meshes use de
 The next mesh-quality pass increases sampling on the rounded tyre, ellipsoid fittings, front shield, rear cowl and formed wheel fenders. The tyre and ellipsoid generators now also average normals across duplicated parametric seam vertices, reducing the chance of a thin highlight break where each generated surface wraps back to its start. Existing separate trim and hard-surface parts are left untouched so their intentional boundaries are preserved.
 
 This is a source-level geometry refinement only. Higher tessellation increases generated vertex and triangle counts, so inspect Editor generation time and mesh memory on the target machine. Confirm tyre tread alignment, shell shading, silhouette smoothness and the final material response in Unity; compilation and rendered-scene QA have not yet been performed.
+
+
+## Wheel and mudguard clearance validation
+
+Tyre and mudguard dimensions now share named generator constants. The scene validator checks the configured radial gap between the tyre's outer envelope and each mudguard's inner radius, plus the lateral coverage margin beyond the tyre tube. It reports warnings when radial clearance falls below 0.03 m or lateral margin falls below 0.04 m. These are parametric design checks, not collision simulations; rendered inspection is still required to confirm fit after transforms, tread details and camera perspective are considered.
