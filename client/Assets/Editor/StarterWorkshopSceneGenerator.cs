@@ -5,6 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using TMPro;
 
 namespace DioramaRestorer.Editor
 {
@@ -282,6 +283,7 @@ namespace DioramaRestorer.Editor
             AddScooterDetails(root.transform, chrome, paint, rubber, amber, darkMetal);
             AddScooterFineDetails(root.transform, chrome, paint, rubber, darkMetal, leather);
             AddScooterSilhouettePass(root.transform, chrome, darkMetal, rubber);
+            AddScooterDecalsAndWear(root.transform, paint, chrome, darkMetal);
 
             var stand = CreatePart(root.transform, "Centre Stand", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.20f, 0.22f), new Vector3(0.025f, 0.27f, 0.025f),
@@ -612,6 +614,85 @@ namespace DioramaRestorer.Editor
             CreateRodBetween(root, "Footboard Edge Bead Right",
                 new Vector3(0.255f, 0.83f, -0.48f), new Vector3(0.255f, 0.83f, 0.36f),
                 0.009f, rubber);
+        }
+
+        private static void AddScooterDecalsAndWear(Transform root, Material paint,
+            Material chrome, Material darkMetal)
+        {
+            var warmIvory = MakeMaterial("Scooter - Decal Warm Ivory", new Color(0.91f, 0.82f, 0.63f), 0.12f, 0.52f);
+            var mutedGold = MakeMaterial("Scooter - Decal Muted Brass", new Color(0.62f, 0.39f, 0.13f), 0.58f, 0.62f);
+            var agedTeal = MakeMaterial("Scooter - Subtle Edge Wear", new Color(0.12f, 0.36f, 0.35f), 0.48f, 0.58f);
+
+            // Small pinstripes follow the lower shield contour; they are accents, not large graphic blocks.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreateRodBetween(root, "Shield Ivory Pinstripe " + side,
+                    new Vector3(side * 0.115f, 0.91f, -0.641f),
+                    new Vector3(side * 0.145f, 1.20f, -0.641f), 0.0045f, warmIvory);
+                CreateRodBetween(root, "Cowl Fine Brass Pinstripe " + side,
+                    new Vector3(side * 0.445f, 0.93f, 0.48f),
+                    new Vector3(side * 0.445f, 0.93f, 0.78f), 0.004f, mutedGold);
+            }
+
+            // Fictional model medallion and restrained front-panel lettering.
+            CreatePart(root, "Shield Model Badge - Brass Rim", PrimitiveType.Cylinder,
+                new Vector3(0f, 1.18f, -0.646f), new Vector3(0.070f, 0.008f, 0.070f),
+                Quaternion.Euler(90f, 0f, 0f), mutedGold);
+            CreatePart(root, "Shield Model Badge - Dark Inset", PrimitiveType.Cylinder,
+                new Vector3(0f, 1.18f, -0.654f), new Vector3(0.055f, 0.008f, 0.055f),
+                Quaternion.Euler(90f, 0f, 0f), darkMetal);
+            CreateWorldLabel(root, "Fictional Scooter Model Decal", "AUREL",
+                new Vector3(0f, 1.045f, -0.651f), new Vector3(0.24f, 0.055f, 1f),
+                warmIvory, 4.2f);
+            CreateWorldLabel(root, "Fictional Scooter Displacement Decal", "150  •  CLASSIC",
+                new Vector3(0f, 0.985f, -0.651f), new Vector3(0.30f, 0.035f, 1f),
+                mutedGold, 2.6f);
+
+            // Tiny service and inspection labels sit on the rear cowl, away from the main silhouette.
+            CreateWorldLabel(root, "Rear Cowl Service Label", "SERVICE  /  1962",
+                new Vector3(0.462f, 0.78f, 0.66f), new Vector3(0.30f, 0.045f, 1f),
+                warmIvory, 2.2f, Quaternion.Euler(0f, 90f, 0f));
+
+            // Restrained edge wear: short muted highlights near exposed panel edges, not random scratches.
+            CreateRodBetween(root, "Shield Lower Edge Patina Left",
+                new Vector3(-0.205f, 0.70f, -0.608f), new Vector3(-0.19f, 0.76f, -0.618f),
+                0.0035f, agedTeal);
+            CreateRodBetween(root, "Shield Lower Edge Patina Right",
+                new Vector3(0.205f, 0.70f, -0.608f), new Vector3(0.19f, 0.76f, -0.618f),
+                0.0035f, agedTeal);
+            CreatePart(root, "Cowl Small Paint Wear Left", PrimitiveType.Sphere,
+                new Vector3(-0.452f, 0.69f, 0.57f), new Vector3(0.006f, 0.018f, 0.028f),
+                Quaternion.identity, agedTeal);
+            CreatePart(root, "Cowl Small Paint Wear Right", PrimitiveType.Sphere,
+                new Vector3(0.452f, 0.69f, 0.57f), new Vector3(0.006f, 0.018f, 0.028f),
+                Quaternion.identity, agedTeal);
+        }
+
+        private static void CreateWorldLabel(Transform parent, string objectName, string content,
+            Vector3 position, Vector3 size, Material material, float fontSize)
+        {
+            CreateWorldLabel(parent, objectName, content, position, size, material,
+                fontSize, Quaternion.Euler(0f, 180f, 0f));
+        }
+
+        private static void CreateWorldLabel(Transform parent, string objectName, string content,
+            Vector3 position, Vector3 size, Material material, float fontSize, Quaternion rotation)
+        {
+            var labelObject = new GameObject(objectName);
+            labelObject.transform.SetParent(parent, false);
+            labelObject.transform.localPosition = position;
+            labelObject.transform.localRotation = rotation;
+            var label = labelObject.AddComponent<TextMeshPro>();
+            label.text = content;
+            label.fontSize = fontSize;
+            label.alignment = TextAlignmentOptions.Center;
+            label.enableAutoSizing = false;
+            label.color = material.HasProperty("_BaseColor")
+                ? material.GetColor("_BaseColor") : material.color;
+            label.rectTransform.sizeDelta = new Vector2(size.x, size.y);
+            label.rectTransform.localScale = new Vector3(size.z, size.z, size.z);
+            label.richText = false;
+            label.raycastTarget = false;
         }
 
         private static void CreateEllipsoidPart(Transform parent, string name, Vector3 position,
