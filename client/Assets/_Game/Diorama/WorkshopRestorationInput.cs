@@ -1,0 +1,132 @@
+using DioramaRestorer.Core;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+
+namespace DioramaRestorer.Diorama
+{
+    /// <summary>
+    /// Starter-scene pointer interaction: raycasts the workshop camera onto configured
+    /// restoration surfaces and forwards hit UVs to their MaskPainter.
+    /// Number keys 1-4 select the restoration tool; Shift boosts brush strength/radius.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class WorkshopRestorationInput : MonoBehaviour
+    {
+        [SerializeField] private Camera targetCamera;
+        [SerializeField, Min(0.1f)] private float raycastDistance = 20f;
+        [SerializeField, Range(0.01f, 1f)] private float brushStrength = 0.22f;
+        [SerializeField] private RestorationTool selectedTool = RestorationTool.SoftBrush;
+        [SerializeField] private bool showRuntimeToolbar = true;
+
+        private string _lastHitPart = "Tap or click a scooter panel to restore it";
+        private int _paintedFrames;
+
+        private static readonly RestorationTool[] Tools =
+        {
+            RestorationTool.SoftBrush,
+            RestorationTool.RustScraper,
+            RestorationTool.SpongePolish,
+            RestorationTool.PaintTouchUp
+        };
+
+        public void Configure(Camera camera)
+        {
+            targetCamera = camera;
+        }
+
+        private void Awake()
+        {
+            if (targetCamera == null) targetCamera = Camera.main;
+        }
+
+        private void Update()
+        {
+            if (targetCamera == null) return;
+            ReadToolHotkeys();
+
+            if (Mouse.current != null && Mouse.current.leftButton.isPressed)
+            {
+                Vector2 position = Mouse.current.position.ReadValue();
+                if (!IsPointerOverUi(-1))
+                    PaintAt(position, false);
+            }
+
+            if (Touchscreen.current != null)
+            {
+                var touch = Touchscreen.current.primaryTouch;
+                if (touch.press.isPressed)
+                {
+                    int pointerId = touch.touchId.ReadValue();
+                    if (!IsPointerOverUi(pointerId))
+                        PaintAt(touch.position.ReadValue(), false);
+                }
+            }
+        }
+
+        private void ReadToolHotkeys()
+        {
+            if (Keyboard.current == null) return;
+            if (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.numpad1Key.wasPressedThisFrame)
+                selectedTool = Tools[0];
+            else if (Keyboard.current.digit2Key.wasPressedThisFrame || Keyboard.current.numpad2Key.wasPressedThisFrame)
+                selectedTool = Tools[1];
+            else if (Keyboard.current.digit3Key.wasPressedThisFrame || Keyboard.current.numpad3Key.wasPressedThisFrame)
+                selectedTool = Tools[2];
+            else if (Keyboard.current.digit4Key.wasPressedThisFrame || Keyboard.current.numpad4Key.wasPressedThisFrame)
+                selectedTool = Tools[3];
+        }
+
+        private bool IsPointerOverUi(int pointerId)
+        {
+            return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(pointerId);
+        }
+
+        private void PaintAt(Vector2 screenPosition, bool booster)
+        {
+            Ray ray = targetCamera.ScreenPointToRay(screenPosition);
+            if (!Physics.Raycast(ray, out RaycastHit hit, raycastDistance, Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore))
+                return;
+
+            var bootstrap = hit.collider.GetComponent<StarterWorkshopPartBootstrap>();
+            if (bootstrap == null) return;
+
+            var painter = hit.collider.GetComponent<MaskPainter>();
+            if (painter == null) return;
+
+            bool boost = Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
+            painter.PaintUV(hit.textureCoord, selectedTool, brushStrength, boost);
+            _lastHitPart = bootstrap.name;
+            _paintedFrames++;
+        }
+
+        private void OnGUI()
+        {
+            if (!showRuntimeToolbar) return;
+
+            const float width = 430f;
+            const float height = 104f;
+            GUILayout.BeginArea(new Rect(16f, 16f, width, height), GUI.skin.box);
+            GUILayout.Label("DIORAMA RESTORER  |  WORKSHOP TOOLS");
+            GUILayout.BeginHorizontal();
+            DrawToolButton("1 Dust", RestorationTool.SoftBrush);
+            DrawToolButton("2 Rust", RestorationTool.RustScraper);
+            DrawToolButton("3 Polish", RestorationTool.SpongePolish);
+            DrawToolButton("4 Paint", RestorationTool.PaintTouchUp);
+            GUILayout.EndHorizontal();
+            GUILayout.Label("Selected: " + selectedTool + "   |   Hold Shift for boost");
+            GUILayout.Label(_lastHitPart + "   |   Brush samples: " + _paintedFrames);
+            GUILayout.EndArea();
+        }
+
+        private void DrawToolButton(string label, RestorationTool tool)
+        {
+            bool wasEnabled = GUI.enabled;
+            GUI.enabled = selectedTool != tool;
+            if (GUILayout.Button(label, GUILayout.Height(28f)))
+                selectedTool = tool;
+            GUI.enabled = wasEnabled;
+        }
+    }
+}
