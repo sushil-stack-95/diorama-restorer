@@ -761,8 +761,8 @@ namespace DioramaRestorer.Editor
         private static void CreateTorusTyre(Transform parent, string name, Vector3 centre,
             float majorRadius, float tubeRadius, Material material)
         {
-            const int ringSegments = 40;
-            const int tubeSegments = 12;
+            const int ringSegments = 64;
+            const int tubeSegments = 16;
             var vertices = new Vector3[(ringSegments + 1) * (tubeSegments + 1)];
             var triangles = new int[ringSegments * tubeSegments * 6];
 
@@ -796,6 +796,28 @@ namespace DioramaRestorer.Editor
             mesh.vertices = vertices;
             mesh.triangles = triangles;
             mesh.RecalculateNormals();
+
+            // Both parametric directions duplicate their seam vertices. Average
+            // the matching normals so the tyre has continuous highlights around
+            // the circumference and across the tube closure.
+            Vector3[] tyreNormals = mesh.normals;
+            for (int tube = 0; tube <= tubeSegments; tube++)
+            {
+                int first = tube;
+                int last = ringSegments * (tubeSegments + 1) + tube;
+                Vector3 seamNormal = (tyreNormals[first] + tyreNormals[last]).normalized;
+                tyreNormals[first] = seamNormal;
+                tyreNormals[last] = seamNormal;
+            }
+            for (int ring = 0; ring <= ringSegments; ring++)
+            {
+                int first = ring * (tubeSegments + 1);
+                int last = first + tubeSegments;
+                Vector3 seamNormal = (tyreNormals[first] + tyreNormals[last]).normalized;
+                tyreNormals[first] = seamNormal;
+                tyreNormals[last] = seamNormal;
+            }
+            mesh.normals = tyreNormals;
             mesh.RecalculateBounds();
             CreateMeshPart(parent, name, mesh, material);
         }
@@ -1735,8 +1757,8 @@ namespace DioramaRestorer.Editor
         private static void CreateFormedRearCowl(Transform parent, Material paint,
             Material chrome, Material darkMetal)
         {
-            const int lengthSegments = 40;
-            const int aroundSegments = 48;
+            const int lengthSegments = 48;
+            const int aroundSegments = 56;
             var vertices = new Vector3[(lengthSegments + 1) * (aroundSegments + 1) + 2];
             var triangles = new int[(lengthSegments * aroundSegments + aroundSegments) * 6];
 
@@ -1849,8 +1871,8 @@ namespace DioramaRestorer.Editor
         private static void CreateEllipsoidPart(Transform parent, string name, Vector3 position,
             Vector3 scale, Material material)
         {
-            const int longitudeSegments = 24;
-            const int latitudeSegments = 16;
+            const int longitudeSegments = 32;
+            const int latitudeSegments = 24;
             var vertices = new Vector3[(longitudeSegments + 1) * (latitudeSegments + 1)];
             var triangles = new int[longitudeSegments * latitudeSegments * 6];
 
@@ -1881,6 +1903,20 @@ namespace DioramaRestorer.Editor
             mesh.vertices = vertices;
             mesh.triangles = triangles;
             mesh.RecalculateNormals();
+
+            // Longitude zero and 2π are coincident but stored separately.
+            // Share their averaged normals to keep the mirror and saddle
+            // ellipsoids free of a narrow specular seam.
+            Vector3[] ellipsoidNormals = mesh.normals;
+            for (int lat = 0; lat <= latitudeSegments; lat++)
+            {
+                int first = lat * (longitudeSegments + 1);
+                int last = first + longitudeSegments;
+                Vector3 seamNormal = (ellipsoidNormals[first] + ellipsoidNormals[last]).normalized;
+                ellipsoidNormals[first] = seamNormal;
+                ellipsoidNormals[last] = seamNormal;
+            }
+            mesh.normals = ellipsoidNormals;
             mesh.RecalculateBounds();
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -1896,8 +1932,8 @@ namespace DioramaRestorer.Editor
 
         private static void CreateCurvedFrontShield(Transform parent, Material material)
         {
-            const int widthSegments = 24;
-            const int heightSegments = 28;
+            const int widthSegments = 32;
+            const int heightSegments = 36;
             const float halfWidth = 0.235f;
             const float height = 0.76f;
             var vertices = new Vector3[(widthSegments + 1) * (heightSegments + 1)];
@@ -2078,8 +2114,8 @@ namespace DioramaRestorer.Editor
         private static void CreateWheelFender(Transform parent, string name, Vector3 centre,
             float outerRadius, float innerRadius, float halfWidth, Material material)
         {
-            const int arcSegments = 48;
-            const int widthSegments = 6;
+            const int arcSegments = 64;
+            const int widthSegments = 8;
             if (outerRadius <= innerRadius || innerRadius <= 0f) return;
 
             int layerVertexCount = (arcSegments + 1) * (widthSegments + 1);
