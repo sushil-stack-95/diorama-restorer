@@ -166,3 +166,9 @@ The new geometry follows the current procedural blockout coordinates. It is inte
 The Unity Editor validation command now scans every mesh under the generated scooter root. It checks vertex coordinates and mesh bounds for non-finite values, reports missing or near-zero vertex normals, counts degenerate triangles, and checks renderer material slots for missing assignments. The scan reports the mesh/filter count and contributes findings to the overall validation result.
 
 This is a diagnostic pass, not an automatic mesh-repair operation: it deliberately does not recalculate normals or rewrite topology because doing so could hide incorrect winding or damage hard-surface shading. Review any reported mesh by name and inspect its face orientation, smoothing boundaries and material response in Unity. The source change has not been compiled or run in the Unity Editor; these checks are implemented but remain unverified against an actual generated scene.
+
+## Workshop lighting and reflection validation
+
+The Unity Editor scene validator now reviews the generated lighting setup alongside scooter mesh quality. It reports missing or redundant directional shadow-casting lights, point lights that unexpectedly cast realtime shadows, a missing or low-resolution workshop reflection probe, a probe volume that does not contain the scooter bounds, and flat ambient lighting. The checks are diagnostic and do not silently change scene lighting.
+
+Material creation also now fails gracefully with a clear Editor error if neither the URP Lit nor built-in Standard shader can be found, rather than attempting to construct a material with a null shader. Confirm the active render pipeline, shader inclusion and actual metal/enamel reflections in the Unity Editor. This source update has not been compiled or visually verified in Unity.
