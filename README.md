@@ -172,3 +172,7 @@ This is a diagnostic pass, not an automatic mesh-repair operation: it deliberate
 The Unity Editor scene validator now reviews the generated lighting setup alongside scooter mesh quality. It reports missing or redundant directional shadow-casting lights, point lights that unexpectedly cast realtime shadows, a missing or low-resolution workshop reflection probe, a probe volume that does not contain the scooter bounds, and flat ambient lighting. The checks are diagnostic and do not silently change scene lighting.
 
 Material creation also now fails gracefully with a clear Editor error if neither the URP Lit nor built-in Standard shader can be found, rather than attempting to construct a material with a null shader. Confirm the active render pipeline, shader inclusion and actual metal/enamel reflections in the Unity Editor. This source update has not been compiled or visually verified in Unity.
+
+## Mesh topology safety checks
+
+The scooter mesh validator now checks triangle index-array shape and verifies every triangle vertex index is within the mesh vertex array before reading triangle positions. Invalid indices are reported as errors and skipped safely, preventing the diagnostic pass itself from throwing while inspecting malformed generated geometry. Degenerate triangle detection continues for valid indices. This is still a diagnostic check; it does not repair topology or establish correct face winding, which must be reviewed in Unity.
