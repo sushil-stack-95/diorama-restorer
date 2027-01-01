@@ -500,6 +500,7 @@ namespace DioramaRestorer.Editor
             AddScooterDecalsAndWear(root.transform, paint, chrome, darkMetal);
             AddMechanicalFinishing(root.transform, chrome, rubber, darkMetal);
             AddEngineAndChassisFinishing(root.transform, chrome, darkMetal, rubber);
+            AddBrakeAndFrameDetailPass(root.transform, chrome, darkMetal, rubber, amber);
 
             var stand = CreatePart(root.transform, "Centre Stand", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.20f, 0.22f), new Vector3(0.025f, 0.27f, 0.025f),
@@ -1059,6 +1060,92 @@ namespace DioramaRestorer.Editor
                             Quaternion.identity, chrome);
                     }
                 }
+            }
+        }
+
+
+        private static void AddBrakeAndFrameDetailPass(Transform root, Material chrome,
+            Material darkMetal, Material rubber, Material amber)
+        {
+            // Compact front calipers sit beside the existing rotor discs. Their
+            // placement follows the front wheel centre and stays outside the hub.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float x = side * 0.145f;
+                Vector3 caliper = new Vector3(x, 0.565f, -0.985f);
+                CreatePart(root, "Front Brake Caliper Housing " + side, PrimitiveType.Cube,
+                    caliper, new Vector3(0.055f, 0.115f, 0.105f),
+                    Quaternion.Euler(0f, side * 8f, 0f), darkMetal);
+                CreatePart(root, "Front Brake Caliper Bridge " + side, PrimitiveType.Cube,
+                    caliper + new Vector3(side * 0.027f, 0f, 0.006f),
+                    new Vector3(0.018f, 0.075f, 0.075f),
+                    Quaternion.identity, chrome);
+                CreatePart(root, "Front Brake Caliper Bleed Screw " + side, PrimitiveType.Cylinder,
+                    caliper + new Vector3(side * 0.034f, 0.045f, 0.018f),
+                    new Vector3(0.009f, 0.012f, 0.009f),
+                    Quaternion.Euler(0f, 0f, 90f), chrome);
+                CreateFlexibleCable(root, "Front Brake Caliper Hose " + side,
+                    new Vector3(side * 0.18f, 0.61f, -0.94f),
+                    new Vector3(side * 0.19f, 0.76f, -0.91f),
+                    new Vector3(side * 0.17f, 1.02f, -0.78f),
+                    new Vector3(side * 0.12f, 1.22f, -0.68f), 0.006f, rubber);
+            }
+
+            // Small frame cross-members and gusset plates clarify how the
+            // footboard and rear chassis regions meet without changing the silhouette.
+            CreateRodBetween(root, "Lower Frame Crossmember Front",
+                new Vector3(-0.19f, 0.49f, -0.34f), new Vector3(0.19f, 0.49f, -0.34f),
+                0.018f, darkMetal);
+            CreateRodBetween(root, "Lower Frame Crossmember Centre",
+                new Vector3(-0.19f, 0.49f, 0.18f), new Vector3(0.19f, 0.49f, 0.18f),
+                0.018f, darkMetal);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreatePart(root, "Frame Gusset Plate " + side, PrimitiveType.Cube,
+                    new Vector3(side * 0.205f, 0.525f, 0.30f),
+                    new Vector3(0.018f, 0.105f, 0.16f),
+                    Quaternion.Euler(0f, side * 12f, 0f), darkMetal);
+                CreatePart(root, "Frame Gusset Bolt " + side, PrimitiveType.Sphere,
+                    new Vector3(side * 0.218f, 0.55f, 0.25f),
+                    new Vector3(0.012f, 0.012f, 0.012f),
+                    Quaternion.identity, chrome);
+                CreatePart(root, "Frame Gusset Bolt Lower " + side, PrimitiveType.Sphere,
+                    new Vector3(side * 0.218f, 0.50f, 0.35f),
+                    new Vector3(0.012f, 0.012f, 0.012f),
+                    Quaternion.identity, chrome);
+            }
+
+            // Front axle retainers and fork-end plates add a clearer load path
+            // from the fork leg to the hub on both wheel faces.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreatePart(root, "Front Fork Axle End Plate " + side, PrimitiveType.Cube,
+                    new Vector3(side * 0.105f, 0.41f, -0.83f),
+                    new Vector3(0.035f, 0.105f, 0.09f),
+                    Quaternion.identity, darkMetal);
+                CreatePart(root, "Front Axle Retaining Nut " + side, PrimitiveType.Cylinder,
+                    new Vector3(side * 0.191f, 0.41f, -0.83f),
+                    new Vector3(0.027f, 0.018f, 0.027f),
+                    Quaternion.Euler(0f, 0f, 90f), chrome);
+                CreatePart(root, "Front Axle Nut Lock Pin " + side, PrimitiveType.Cylinder,
+                    new Vector3(side * 0.208f, 0.41f, -0.83f),
+                    new Vector3(0.005f, 0.022f, 0.005f),
+                    Quaternion.Euler(0f, 0f, 90f), amber);
+            }
+
+            // Tail lamp receives a dark backing plate, bright rim and two mounts.
+            CreatePart(root, "Rear Tail Lamp Backing Plate", PrimitiveType.Cube,
+                new Vector3(0f, 1.12f, 1.155f), new Vector3(0.19f, 0.105f, 0.025f),
+                Quaternion.identity, darkMetal);
+            CreatePart(root, "Rear Tail Lamp Chrome Bezel", PrimitiveType.Cube,
+                new Vector3(0f, 1.12f, 1.174f), new Vector3(0.155f, 0.082f, 0.018f),
+                Quaternion.identity, chrome);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreatePart(root, "Rear Tail Lamp Mount Bolt " + side, PrimitiveType.Sphere,
+                    new Vector3(side * 0.078f, 1.12f, 1.19f),
+                    new Vector3(0.009f, 0.009f, 0.006f),
+                    Quaternion.identity, chrome);
             }
         }
 
