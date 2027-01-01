@@ -44,3 +44,9 @@ These are procedural micro-surface breakup maps, not bespoke scanned materials o
 The starter scooter generator now adds a restrained fictional **AUREL 150** model identity: a small inset front badge, fine ivory/gold pinstripes, and a compact rear-cowl service label. These are generated as scene-level details using TextMeshPro and simple geometry, so no third-party scooter logo or external decal image is required.
 
 A few muted edge accents suggest light handling wear around exposed panel edges. Wear is intentionally sparse; it is not a full damage, chipped-paint, or weathering simulation. Review decal placement, text scale, orientation and material contrast in the Unity Editor camera before treating the pass as final. TextMeshPro's default font asset and shader availability should also be confirmed in the target Unity installation.
+
+## Scooter mechanical finishing pass
+
+The procedural scooter now includes visible front-brake and throttle cable runs, a small fuel-filler cap assembly, a side kick-start lever with rubber toe pad, a rear-brake pedal/linkage, and wheel valve stems. These details are generated as separate editable scene objects and use dedicated dark cable, brass, chrome and rubber material responses.
+
+This is a presentation-detail pass rather than a mechanically simulated drivetrain. Cable routing, fuel-cap clearance around the saddle, pedal placement and valve-stem visibility need camera-angle review in Unity. The generator source has been updated, but Unity compilation and rendered-scene QA have not yet been performed.
