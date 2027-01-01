@@ -51,8 +51,12 @@ namespace DioramaRestorer.Editor
             var rightRail = GameObject.Find("Saddle Support Rail Right");
             var scooterRoot = GameObject.Find("Vintage Scooter - Procedural Blockout");
             var mainCamera = Camera.main;
-            if (mainCamera != null && scooterRoot != null)
-                warnings += ValidateScooterCameraFraming(mainCamera, scooterRoot);
+            if (scooterRoot != null)
+            {
+                warnings += ValidateScooterMeshQuality(scooterRoot);
+                if (mainCamera != null)
+                    warnings += ValidateScooterCameraFraming(mainCamera, scooterRoot);
+            }
 
             if (floor != null && frontTyre != null)
                 warnings += ValidateTyreGrounding("Front", floor, frontTyre);
@@ -94,6 +98,125 @@ namespace DioramaRestorer.Editor
             else
                 Debug.LogError("[Diorama Restorer] Structural validation found " + errors
                     + " error(s) and " + warnings + " warning(s).");
+        }
+
+        private static int ValidateScooterMeshQuality(GameObject scooterRoot)
+        {
+            int warnings = 0;
+            int errors = 0;
+            int meshCount = 0;
+            int degenerateTriangles = 0;
+            int invalidVertices = 0;
+            int invalidNormals = 0;
+
+            var meshFilters = scooterRoot.GetComponentsInChildren<MeshFilter>(true);
+            for (int i = 0; i < meshFilters.Length; i++)
+            {
+                var filter = meshFilters[i];
+                var mesh = filter.sharedMesh;
+                if (mesh == null)
+                {
+                    errors++;
+                    Debug.LogError("[Diorama Restorer] Missing mesh on " + filter.name + ".");
+                    continue;
+                }
+
+                meshCount++;
+                Vector3[] vertices = mesh.vertices;
+                Vector3[] normals = mesh.normals;
+                for (int v = 0; v < vertices.Length; v++)
+                {
+                    Vector3 point = vertices[v];
+                    if (!IsFinite(point.x) || !IsFinite(point.y) || !IsFinite(point.z))
+                        invalidVertices++;
+                }
+
+                if (normals == null || normals.Length != vertices.Length)
+                {
+                    invalidNormals++;
+                }
+                else
+                {
+                    for (int n = 0; n < normals.Length; n++)
+                    {
+                        Vector3 normal = normals[n];
+                        if (!IsFinite(normal.x) || !IsFinite(normal.y) || !IsFinite(normal.z)
+                            || normal.sqrMagnitude < 0.25f)
+                            invalidNormals++;
+                    }
+                }
+
+                int[] triangles = mesh.triangles;
+                for (int t = 0; t + 2 < triangles.Length; t += 3)
+                {
+                    Vector3 a = vertices[triangles[t]];
+                    Vector3 b = vertices[triangles[t + 1]];
+                    Vector3 c = vertices[triangles[t + 2]];
+                    if (Vector3.Cross(b - a, c - a).sqrMagnitude < 1e-12f)
+                        degenerateTriangles++;
+                }
+
+                Bounds bounds = mesh.bounds;
+                if (!IsFinite(bounds.center.x) || !IsFinite(bounds.center.y)
+                    || !IsFinite(bounds.center.z) || !IsFinite(bounds.size.x)
+                    || !IsFinite(bounds.size.y) || !IsFinite(bounds.size.z))
+                {
+                    errors++;
+                    Debug.LogError("[Diorama Restorer] Non-finite mesh bounds on " + filter.name + ".");
+                }
+            }
+
+            var renderers = scooterRoot.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                var materials = renderers[i].sharedMaterials;
+                if (materials == null || materials.Length == 0)
+                {
+                    errors++;
+                    Debug.LogError("[Diorama Restorer] Renderer has no material: "
+                        + renderers[i].name + ".");
+                    continue;
+                }
+
+                for (int m = 0; m < materials.Length; m++)
+                {
+                    if (materials[m] == null)
+                    {
+                        errors++;
+                        Debug.LogError("[Diorama Restorer] Renderer has a missing material slot: "
+                            + renderers[i].name + ".");
+                    }
+                }
+            }
+
+            if (invalidVertices > 0)
+            {
+                errors++;
+                Debug.LogError("[Diorama Restorer] Found " + invalidVertices
+                    + " non-finite mesh vertex coordinate(s).");
+            }
+            if (invalidNormals > 0)
+            {
+                warnings++;
+                Debug.LogWarning("[Diorama Restorer] Found " + invalidNormals
+                    + " missing, non-finite or near-zero mesh normal(s).");
+            }
+            if (degenerateTriangles > 0)
+            {
+                warnings++;
+                Debug.LogWarning("[Diorama Restorer] Found " + degenerateTriangles
+                    + " degenerate triangle(s) across scooter meshes.");
+            }
+
+            Debug.Log("[Diorama Restorer] Mesh quality scan: " + meshCount + " meshes, "
+                + meshFilters.Length + " mesh filters, " + errors + " error(s), "
+                + warnings + " warning(s).");
+            return errors + warnings;
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
 
         private static int ValidateObjectExists(string objectName)
