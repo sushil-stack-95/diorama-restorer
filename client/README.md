@@ -5,10 +5,52 @@ Open `client/` in **Unity 2022.3 LTS** (or Unity 6 LTS) with the **Universal Ren
 ## Directory Mapping (SDD v1.1 §3.1)
 - `Assets/_Game/Core/` — `GameStateMachine`, `SaveService` (atomic offline-first v3 save + non-blocking sync queue), `AudioHapticsService` (velocity-mapped ASMR + pentatonic chimes).
 - `Assets/_Game/Diorama/` — `DioramaManifestModels`, `MaskPainter` (512×512 RGBA8 RT + 64×64 CPU progress mirror + `"DR"` RLE encoder), `PartController`, `SnapSocket`, `DioramaOrbitCamera`.
-- `Assets/_Game/Art/Shaders/` — `UnifiedRestoration.shader` (single-pass RGBA MaskMap + before/after wipe + colorblind hint hatch) and `MaskBrushBlit.shader`.
+- `Assets/_Game/Art/Shaders/` — `UnifiedRestoration.shader` (URP PBR restoration surface with dynamic RGBA MaskMap, before/after wipe, colorblind hint hatch, normal/metallic/AO/emission texture support) and `MaskBrushBlit.shader`.
+
+## Phase 1 — Visual Upgrade
+
+The restoration shader now supports the following material maps while retaining the existing RGBA restoration-mask contract:
+
+| Map / property | Purpose | Authoring guidance |
+| --- | --- | --- |
+| Base Map | Clean albedo / paint finish | Use authored base-color textures; avoid baked lighting or shadows. |
+| Normal Map | Fine dents, stamped details and surface grain | Import as **Normal Map**; start with strength 0.6–1.0 on mobile. |
+| Metallic Gloss Map | Metallic in R, smoothness in A | Enable **Use Metallic Map** only when this map is assigned. |
+| AO Map | Contact grime and crevice shading in G | Keep subtle; AO should not replace real lighting. |
+| Emission Map | Small lamps, indicators and workshop accents | Keep emission restrained to preserve a believable miniature look. |
+| Dynamic Mask Map | R=dust, G=rust, B=polish, A=paint | Preserve channel order; restoration tools depend on it. |
+
+### Vintage Scooter material pass
+
+- Body panels: painted metal, medium metallic response, controlled smoothness.
+- Chrome parts: high metallic response and smoothness; use separate materials where needed.
+- Rubber: near-zero metallic, low smoothness, subtle normal detail.
+- Seat: low metallic, soft smoothness, fine-grain normal map.
+- Rust/dust: continue to use the runtime RGBA mask so cleaning visibly reveals the clean surface.
+
+### Mobile rendering checklist
+
+1. Use URP-compatible texture compression and mipmaps for all tiling/detail maps.
+2. Prefer 1K maps for hero parts and 512px or lower for small accessories.
+3. Keep real-time shadow distance and additional per-object lights conservative.
+4. Use baked lighting for the workshop where possible; reserve reflection probes for key metallic surfaces.
+5. Verify tangent-space normal maps on meshes with valid tangents.
+6. Profile on a representative Android device; do not treat Editor frame rate as a mobile performance result.
+
+### Validation status
+
+This repository currently documents scene setup but does not include the actual Unity scene, scooter mesh, or authored material textures. Shader compilation, visual QA, and Android profiling must therefore be completed in the full Unity project before treating this phase as visually verified.
 
 ## Quick Scene Setup (Vertical Slice `diorama_001`)
 1. Place meshes with pivots named `part_*` and child anchor transforms named `socket_*` matching `../shared/catalog/diorama_001.json`.
 2. Assign `UnifiedRestoration.shader` to restorable part materials and `MaskBrushBlit.shader` to the `MaskPainter.brushBlitMaterial` slot.
-3. Add the starter shelf (`diorama_001`–`diorama_003`) to the **Local/Built-In** Addressables group so onboarding stays offline-ready.
-4. Before committing new assets, run: `python ../tools/asset-validator/validate_assets.py`.
+3. Assign optional normal, metallic/smoothness, AO and emission maps as appropriate. Enable **Use Metallic Map** only when a valid metallic gloss map is assigned.
+4. Add the starter shelf (`diorama_001`–`diorama_003`) to the **Local/Built-In** Addressables group so onboarding stays offline-ready.
+5. Before committing new assets, run: `python ../tools/asset-validator/validate_assets.py`.
+
+## Phase 1 verification still required
+
+- Compile in the project's exact URP package version.
+- Check normal-map tangent basis, shadow casting, depth texture and before/after wipe on device.
+- Compare scooter body, chrome, rubber and seat materials under the intended workshop lighting.
+- Capture Android GPU/frame-time and memory measurements before tuning texture sizes or shader variants.
