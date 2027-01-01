@@ -57,6 +57,13 @@ namespace DioramaRestorer.Editor
 
         private static void ConfigureEnvironment()
         {
+            // Keep one well-controlled shadow source for a readable contact shadow
+            // while avoiding three additional realtime point-light shadow maps.
+            QualitySettings.shadowDistance = 14f;
+            QualitySettings.shadowResolution = ShadowResolution.High;
+            QualitySettings.shadowCascades = 2;
+            QualitySettings.shadowProjection = ShadowProjection.StableFit;
+
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.31f, 0.36f, 0.43f);
             RenderSettings.ambientEquatorColor = new Color(0.18f, 0.20f, 0.23f);
@@ -72,9 +79,10 @@ namespace DioramaRestorer.Editor
             sun.color = new Color(1f, 0.82f, 0.64f);
             sun.intensity = 1.15f;
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.78f;
-            sun.shadowBias = 0.045f;
-            sun.shadowNormalBias = 0.35f;
+            sun.shadowStrength = 0.84f;
+            sun.shadowBias = 0.025f;
+            sun.shadowNormalBias = 0.20f;
+            sun.shadowResolution = LightShadowResolution.High;
             sunObject.transform.rotation = Quaternion.Euler(38f, -28f, 0f);
 
             AddPointLight("Fill Light - Cool", new Vector3(-2.2f, 2.55f, -1.45f),
@@ -829,7 +837,9 @@ namespace DioramaRestorer.Editor
             light.color = color;
             light.intensity = intensity;
             light.range = range;
-            light.shadows = LightShadows.Soft;
+            // The directional key light owns scene shadows; point lights remain
+            // shadowless fill/rim accents to reduce mobile shadow-map cost.
+            light.shadows = LightShadows.None;
         }
 
         private static void EnsureFolder(string parent, string child)
