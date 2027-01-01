@@ -21,6 +21,11 @@ namespace DioramaRestorer.Diorama
 
         private string _lastHitPart = "Tap or click a scooter panel to restore it";
         private int _paintedFrames;
+        private MaskPainter _observedPainter;
+        private float _dustProgress;
+        private float _rustProgress;
+        private float _polishProgress;
+        private float _paintProgress;
 
         private static readonly RestorationTool[] Tools =
         {
@@ -38,6 +43,13 @@ namespace DioramaRestorer.Diorama
         private void Awake()
         {
             if (targetCamera == null) targetCamera = Camera.main;
+        }
+
+        private void OnDisable()
+        {
+            if (_observedPainter != null)
+                _observedPainter.OnStageProgressChanged -= HandleStageProgressChanged;
+            _observedPainter = null;
         }
 
         private void Update()
@@ -84,7 +96,7 @@ namespace DioramaRestorer.Diorama
                 return true;
 
             Vector2 guiPosition = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
-            return showRuntimeToolbar && new Rect(16f, 16f, 430f, 104f).Contains(guiPosition);
+            return showRuntimeToolbar && new Rect(16f, 16f, 430f, 190f).Contains(guiPosition);
         }
 
         private void PaintAt(Vector2 screenPosition)
@@ -100,6 +112,7 @@ namespace DioramaRestorer.Diorama
             var painter = hit.collider.GetComponent<MaskPainter>();
             if (painter == null) return;
 
+            ObservePainter(painter);
             bool boost = Keyboard.current != null
                 && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed);
             painter.PaintUV(hit.textureCoord, selectedTool, brushStrength, boost);
@@ -107,12 +120,37 @@ namespace DioramaRestorer.Diorama
             _paintedFrames++;
         }
 
+        private void ObservePainter(MaskPainter painter)
+        {
+            if (_observedPainter == painter) return;
+            if (_observedPainter != null)
+                _observedPainter.OnStageProgressChanged -= HandleStageProgressChanged;
+
+            _observedPainter = painter;
+            _dustProgress = painter.ComputeStageCompletion("dust");
+            _rustProgress = painter.ComputeStageCompletion("rust");
+            _polishProgress = painter.ComputeStageCompletion("polish");
+            _paintProgress = painter.ComputeStageCompletion("paint");
+            painter.OnStageProgressChanged += HandleStageProgressChanged;
+        }
+
+        private void HandleStageProgressChanged(string stage, float progress)
+        {
+            switch (stage)
+            {
+                case "dust": _dustProgress = progress; break;
+                case "rust": _rustProgress = progress; break;
+                case "polish": _polishProgress = progress; break;
+                case "paint": _paintProgress = progress; break;
+            }
+        }
+
         private void OnGUI()
         {
             if (!showRuntimeToolbar) return;
 
             const float width = 430f;
-            const float height = 104f;
+            const float height = 190f;
             GUILayout.BeginArea(new Rect(16f, 16f, width, height), GUI.skin.box);
             GUILayout.Label("DIORAMA RESTORER  |  WORKSHOP TOOLS");
             GUILayout.BeginHorizontal();
@@ -123,7 +161,20 @@ namespace DioramaRestorer.Diorama
             GUILayout.EndHorizontal();
             GUILayout.Label("Selected: " + selectedTool + "   |   Hold Shift for boost");
             GUILayout.Label(_lastHitPart + "   |   Brush samples: " + _paintedFrames);
+            DrawProgressRow("Dust removal", _dustProgress);
+            DrawProgressRow("Rust removal", _rustProgress);
+            DrawProgressRow("Polishing", _polishProgress);
+            DrawProgressRow("Paint repair", _paintProgress);
             GUILayout.EndArea();
+        }
+
+        private void DrawProgressRow(string label, float progress)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(label, GUILayout.Width(92f));
+            GUILayout.HorizontalSlider(progress, 0f, 1f);
+            GUILayout.Label(Mathf.RoundToInt(progress * 100f) + "%", GUILayout.Width(38f));
+            GUILayout.EndHorizontal();
         }
 
         private void DrawToolButton(string label, RestorationTool tool)
