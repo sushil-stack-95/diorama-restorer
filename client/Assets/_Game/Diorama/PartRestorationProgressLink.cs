@@ -15,22 +15,35 @@ namespace DioramaRestorer.Diorama
             if (partController == null) partController = GetComponent<PartController>();
         }
 
-        private void OnEnable()
+        private bool _isSubscribed;
+
+        public void Configure(MaskPainter painter, PartController controller)
         {
-            if (maskPainter == null || partController == null)
-            {
-                Debug.LogWarning($"{nameof(PartRestorationProgressLink)} on '{name}' needs both references.", this);
-                return;
-            }
+            Unsubscribe();
+            maskPainter = painter;
+            partController = controller;
+            if (isActiveAndEnabled) Subscribe();
+        }
+
+        private void OnEnable() => Subscribe();
+
+        private void Subscribe()
+        {
+            if (_isSubscribed || maskPainter == null || partController == null) return;
             maskPainter.OnStageProgressChanged += HandleStageProgressChanged;
             partController.OnManifestBound += SyncCurrentProgress;
+            _isSubscribed = true;
             SyncCurrentProgress();
         }
 
-        private void OnDisable()
+        private void OnDisable() => Unsubscribe();
+
+        private void Unsubscribe()
         {
+            if (!_isSubscribed) return;
             if (maskPainter != null) maskPainter.OnStageProgressChanged -= HandleStageProgressChanged;
             if (partController != null) partController.OnManifestBound -= SyncCurrentProgress;
+            _isSubscribed = false;
         }
 
         private void SyncCurrentProgress()
