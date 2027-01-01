@@ -1282,6 +1282,30 @@ namespace DioramaRestorer.Editor
             CreateRodBetween(root, "Front Shield Centre Press Line",
                 new Vector3(0f, 0.78f, -0.635f),
                 new Vector3(0f, 1.28f, -0.635f), 0.006f, darkMetal);
+
+            // Two shallow transverse press ribs follow the shield crown. Each rib
+            // is segmented and its depth is sampled from the same curved panel
+            // profile, avoiding a straight trim bar floating across the surface.
+            float[] ribHeights = { 0.91f, 1.12f };
+            for (int rib = 0; rib < ribHeights.Length; rib++)
+            {
+                float v = (ribHeights[rib] - 0.64f) / 0.76f;
+                for (int segment = 0; segment < 4; segment++)
+                {
+                    float x0 = Mathf.Lerp(-0.145f, 0.145f, segment / 4f);
+                    float x1 = Mathf.Lerp(-0.145f, 0.145f, (segment + 1) / 4f);
+                    float across0 = x0 / 0.235f;
+                    float across1 = x1 / 0.235f;
+                    float z0 = -0.56f - (1f - across0 * across0) * 0.075f
+                        + Mathf.Sin(v * Mathf.PI) * 0.018f - 0.004f;
+                    float z1 = -0.56f - (1f - across1 * across1) * 0.075f
+                        + Mathf.Sin(v * Mathf.PI) * 0.018f - 0.004f;
+                    CreateRodBetween(root, "Front Shield Press Rib " + rib + " Segment " + segment,
+                        new Vector3(x0, ribHeights[rib], z0),
+                        new Vector3(x1, ribHeights[rib], z1), 0.0045f, darkMetal);
+                }
+            }
+
             for (int side = -1; side <= 1; side += 2)
             {
                 CreatePart(root, "Front Shield Lower Mount " + side, PrimitiveType.Cylinder,
