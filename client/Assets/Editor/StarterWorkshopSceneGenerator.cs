@@ -115,7 +115,73 @@ namespace DioramaRestorer.Editor
             bench.name = "Restoration Bench";
             bench.transform.position = new Vector3(-2.1f, 0.55f, 0.8f);
             bench.transform.localScale = new Vector3(1.8f, 0.12f, 1.1f);
-            Apply(bench, MakeMaterial("Bench Wood", new Color(0.22f, 0.105f, 0.045f), 0f, 0.38f));
+            var benchWood = MakeMaterial("Bench Wood", new Color(0.22f, 0.105f, 0.045f), 0f, 0.38f);
+            Apply(bench, benchWood);
+
+            CreateWorkshopSetDressing();
+        }
+
+        private static void CreateWorkshopSetDressing()
+        {
+            var steel = MakeMaterial("Workshop Painted Steel", new Color(0.12f, 0.15f, 0.17f), 0.68f, 0.48f);
+            var toolMetal = MakeMaterial("Workshop Tool Metal", new Color(0.42f, 0.46f, 0.49f), 0.82f, 0.62f);
+            var safetyYellow = MakeMaterial("Workshop Safety Marking", new Color(0.82f, 0.55f, 0.12f), 0.12f, 0.42f);
+            var pegboard = MakeMaterial("Workshop Pegboard", new Color(0.16f, 0.19f, 0.21f), 0.18f, 0.38f);
+
+            // Low-contrast service-bay boundary and short hazard ticks anchor the scooter.
+            CreatePart(null, "Service Bay Border - Left", PrimitiveType.Cube,
+                new Vector3(-1.05f, -0.014f, 0f), new Vector3(0.025f, 0.008f, 3.0f),
+                Quaternion.identity, safetyYellow);
+            CreatePart(null, "Service Bay Border - Right", PrimitiveType.Cube,
+                new Vector3(1.05f, -0.014f, 0f), new Vector3(0.025f, 0.008f, 3.0f),
+                Quaternion.identity, safetyYellow);
+            for (int i = 0; i < 5; i++)
+            {
+                float z = -1.2f + i * 0.22f;
+                CreatePart(null, "Bay Marking Tick " + i, PrimitiveType.Cube,
+                    new Vector3(-1.18f, -0.013f, z), new Vector3(0.12f, 0.008f, 0.025f),
+                    Quaternion.identity, safetyYellow);
+            }
+
+            // Wall-mounted pegboard, shelves and a compact tool silhouette set.
+            var board = CreatePart(null, "Workshop Tool Pegboard", PrimitiveType.Cube,
+                new Vector3(-2.55f, 1.85f, 3.48f), new Vector3(1.65f, 1.45f, 0.08f),
+                Quaternion.identity, pegboard);
+            var shelf = CreatePart(null, "Workshop Wall Shelf", PrimitiveType.Cube,
+                new Vector3(2.25f, 1.35f, 3.35f), new Vector3(1.55f, 0.10f, 0.42f),
+                Quaternion.identity, steel);
+            CreatePart(null, "Workshop Shelf Upright Left", PrimitiveType.Cube,
+                new Vector3(1.58f, 0.92f, 3.48f), new Vector3(0.07f, 0.82f, 0.10f),
+                Quaternion.identity, steel);
+            CreatePart(null, "Workshop Shelf Upright Right", PrimitiveType.Cube,
+                new Vector3(2.92f, 0.92f, 3.48f), new Vector3(0.07f, 0.82f, 0.10f),
+                Quaternion.identity, steel);
+
+            for (int i = 0; i < 4; i++)
+            {
+                float x = -3.12f + i * 0.38f;
+                CreatePart(null, "Pegboard Tool Handle " + i, PrimitiveType.Cube,
+                    new Vector3(x, 1.83f, 3.40f), new Vector3(0.045f, 0.48f, 0.045f),
+                    Quaternion.Euler(0f, 0f, (i % 2 == 0) ? -8f : 8f), toolMetal);
+                CreatePart(null, "Pegboard Tool Head " + i, PrimitiveType.Cube,
+                    new Vector3(x, 2.08f, 3.40f), new Vector3(0.16f, 0.055f, 0.055f),
+                    Quaternion.identity, toolMetal);
+            }
+
+            // Small parts cabinet sits to the right of the display area, outside the scooter silhouette.
+            CreatePart(null, "Workshop Parts Cabinet", PrimitiveType.Cube,
+                new Vector3(3.18f, 0.62f, 2.75f), new Vector3(0.72f, 1.18f, 0.52f),
+                Quaternion.identity, steel);
+            for (int row = 0; row < 3; row++)
+            {
+                float y = 0.28f + row * 0.34f;
+                CreatePart(null, "Cabinet Drawer " + row, PrimitiveType.Cube,
+                    new Vector3(3.18f, y, 2.475f), new Vector3(0.62f, 0.27f, 0.025f),
+                    Quaternion.identity, pegboard);
+                CreatePart(null, "Cabinet Drawer Pull " + row, PrimitiveType.Cube,
+                    new Vector3(3.18f, y, 2.445f), new Vector3(0.18f, 0.025f, 0.025f),
+                    Quaternion.identity, toolMetal);
+            }
         }
 
         private static void CreateScooter()
