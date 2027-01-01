@@ -127,6 +127,18 @@ namespace DioramaRestorer.Diorama
             }
 
             UpdateCpuMirror(uv, tool, effectiveStrength, targetValue, effectiveRadiusUV);
+
+            // Publish the affected stage immediately so restoration-gated assembly
+            // observes live brush progress instead of waiting for an external poll.
+            string stage = tool switch
+            {
+                RestorationTool.SoftBrush => "dust",
+                RestorationTool.RustScraper => "rust",
+                RestorationTool.SpongePolish => "polish",
+                RestorationTool.PaintTouchUp => "paint",
+                _ => null
+            };
+            if (stage != null) ComputeStageCompletion(stage);
         }
 
         private void UpdateCpuMirror(Vector2 uv, RestorationTool tool, float strength, float targetValue, float radiusUV)
