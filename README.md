@@ -149,3 +149,15 @@ The latest finishing pass adds five detail groups to the procedural scooter:
 
 All additions are separate generated scene objects and reuse the current scooter coordinate system. They are visual detailing approximations, not certified lighting or structural components. Inspect lens overlap and emissive intensity, rear-indicator clearance around the cowl, front-stay clearance through the wheel/fork area, and side-badge contact with the formed cowl in Unity. Unity compilation and rendered-scene QA have not yet been performed.
 
+## Final scooter surface and upholstery detail
+
+The next finishing pass adds five groups of small, independently editable details:
+
+- Fine transverse grooves across the existing footboard grip pads.
+- Protective dust caps and lock collars on the front and rear tyre valve stems.
+- Narrow chrome rolled-edge beads following the front and rear formed mudguards.
+- Quarter-turn latch hardware and slot details on both rear-cowl access-panel areas.
+- Restrained saddle side piping and short upholstery stitch accents.
+
+The new geometry follows the current procedural blockout coordinates. It is intended to improve close-up readability, not to represent manufactured or mechanically certified components. Inspect footboard groove contact, valve-cap alignment, mudguard edge clearance, access-latch contact and saddle piping/stitch intersections from multiple camera angles in Unity. Unity compilation and rendered-scene QA have not yet been performed.
+
