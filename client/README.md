@@ -15,6 +15,16 @@ The `client/` directory is now a recognized Unity project root with:
 - Root `.gitignore` rules for Unity-generated folders and build outputs.
 
 Unity will generate its local `Library/` cache and resolved package lock on first open. These generated files are intentionally not committed. No scene, scooter mesh, prefab or authored texture has been fabricated; those will be added as the next build step using repository-safe starter assets and editor tooling.
+## Step 2 — Starter scene generation
+
+After opening `client/` in Unity and allowing packages to resolve:
+1. Wait for script compilation to finish.
+2. From the top menu, choose **Diorama Restorer → Generate Starter Workshop Scene**.
+3. Unity creates `Assets/_Game/Scenes/WorkshopStarter.unity` and reusable materials under `Assets/_Game/Art/Materials/`.
+4. Open the generated scene and press Play. The procedural scooter is a proportion/material blockout for iteration, not a final production mesh.
+5. Replace primitive body panels, wheel geometry, mirrors and seat with authored meshes in the next art pass. Do not overwrite the generated material assets without checking their references.
+
+The generator sets a warm key light, cool fill, warm rim, workshop floor/backdrop, camera target and the existing orbit camera component. It is editor tooling; the scene is created locally by Unity when the menu command is run, not by GitHub CI.
 ## Phase 1 — Visual Upgrade
 
 The restoration shader now supports the following material maps while retaining the existing RGBA restoration-mask contract:
