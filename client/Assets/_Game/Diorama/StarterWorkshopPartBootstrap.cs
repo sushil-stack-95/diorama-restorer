@@ -22,6 +22,11 @@ namespace DioramaRestorer.Diorama
         private MaskPainter _maskPainter;
         private PartController _partController;
 
+        public bool HasBrushMaterial => brushBlitMaterial != null;
+        public bool HasValidConfiguration => !string.IsNullOrWhiteSpace(partId)
+            && stages != null && stages.Length == 4
+            && cleanThreshold > 0f && cleanThreshold <= 1f;
+
         public void Configure(Material brushMaterial, string id, string label, string[] restorationStages,
             float dust, float rust, float polish, float paint, float threshold)
         {
