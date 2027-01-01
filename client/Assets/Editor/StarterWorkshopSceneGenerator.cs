@@ -414,6 +414,47 @@ namespace DioramaRestorer.Editor
             CreatePart(root.transform, "Handlebar", PrimitiveType.Cylinder,
                 new Vector3(0f, 1.88f, -0.52f), new Vector3(0.035f, 0.48f, 0.035f),
                 Quaternion.Euler(0f, 0f, 90f), chrome);
+
+            // Steering stem collar and a compact two-bolt handlebar clamp.
+            CreatePart(root.transform, "Steering Stem Upper Collar", PrimitiveType.Cylinder,
+                new Vector3(0f, 1.775f, -0.52f), new Vector3(0.058f, 0.035f, 0.058f),
+                Quaternion.identity, darkMetal);
+            CreatePart(root.transform, "Handlebar Clamp Bridge", PrimitiveType.Cube,
+                new Vector3(0f, 1.895f, -0.52f), new Vector3(0.16f, 0.035f, 0.085f),
+                Quaternion.identity, darkMetal);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreatePart(root.transform, "Handlebar Clamp Bolt " + side, PrimitiveType.Cylinder,
+                    new Vector3(side * 0.052f, 1.918f, -0.52f),
+                    new Vector3(0.012f, 0.009f, 0.012f), Quaternion.identity, chrome);
+            }
+
+            // Paired fork clamp bands and small lower pinch bolts add a readable
+            // mechanical transition between the fork leg and front axle area.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreatePart(root.transform, "Front Fork Clamp Band " + side, PrimitiveType.Cylinder,
+                    new Vector3(side * 0.075f, 0.635f, -0.82f),
+                    new Vector3(0.064f, 0.028f, 0.064f), Quaternion.identity, darkMetal);
+                CreatePart(root.transform, "Front Fork Clamp Pinch Bolt " + side, PrimitiveType.Sphere,
+                    new Vector3(side * 0.132f, 0.635f, -0.82f),
+                    new Vector3(0.012f, 0.012f, 0.012f), Quaternion.identity, chrome);
+            }
+
+            // Short triangulated headlamp stays visually tie the lamp housing
+            // back to the steering assembly without relying on a floating pod.
+            CreateRodBetween(root.transform, "Headlamp Stay Left",
+                new Vector3(-0.075f, 1.53f, -0.77f), new Vector3(-0.12f, 1.42f, -0.79f),
+                0.012f, darkMetal);
+            CreateRodBetween(root.transform, "Headlamp Stay Right",
+                new Vector3(0.075f, 1.53f, -0.77f), new Vector3(0.12f, 1.42f, -0.79f),
+                0.012f, darkMetal);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreatePart(root.transform, "Headlamp Stay Bolt " + side, PrimitiveType.Sphere,
+                    new Vector3(side * 0.12f, 1.42f, -0.79f),
+                    new Vector3(0.018f, 0.018f, 0.012f), Quaternion.identity, chrome);
+            }
             // Raise the saddle clear of the formed cowl and support it on visible rails.
             CreateRodBetween(root.transform, "Saddle Support Rail Left",
                 new Vector3(-0.205f, 1.245f, 0.12f), new Vector3(-0.205f, 1.335f, 0.78f),
