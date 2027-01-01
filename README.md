@@ -54,3 +54,7 @@ This is a presentation-detail pass rather than a mechanically simulated drivetra
 ## Rear suspension coil refinement
 
 The rear shock assemblies now include separate helical coil springs wrapped around the damper bodies, with upper and lower mount details. Each spring is built from short editable cylinder segments aligned along the shock axis, rather than a straight placeholder core. Coil spacing and silhouette should be checked from the final camera angles in Unity; this remains a procedural presentation mesh, not a physically simulated suspension.
+
+## Scooter control cable routing refinement
+
+The front-brake and throttle cable runs now use segmented cubic-Bezier sweeps to soften the bends between the handlebar controls and lower steering assembly. Four small retainers with visible fasteners have been added at selected points to visually anchor the cables to the steering area. The cables and clips remain separate editable scene objects; confirm that the clips sit against the intended frame surfaces and do not intersect the shield or fork when viewed in Unity.
