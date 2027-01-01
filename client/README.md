@@ -22,7 +22,7 @@ After opening `client/` in Unity and allowing packages to resolve:
 2. From the top menu, choose **Diorama Restorer → Generate Starter Workshop Scene**.
 3. Unity creates `Assets/_Game/Scenes/WorkshopStarter.unity` and reusable materials under `Assets/_Game/Art/Materials/`.
 4. Open the generated scene and press Play. The procedural scooter is a proportion/material blockout for iteration, not a final production mesh.
-5. The current generator creates a curved pressed-metal front shield and front mudguard, rounded torus tyres, and custom ellipsoid meshes for the rear cowl, saddle and mirror housings. The fork, hubs, handlebar, lamp housing and smaller hardware remain primitive blockout parts. Replace those remaining parts with authored production meshes in the next art pass. Do not overwrite generated material assets without checking their references.
+5. The current generator creates a curved pressed-metal front shield and front mudguard, rounded torus tyres, custom ellipsoid meshes for the rear cowl, saddle and mirror housings, paired brake rotors with drill details, radial wheel spokes and segmented tyre tread. The scooter blockout also includes rear suspension dampers, front fork gaiters, chrome side rails, amber front indicators and a rear tail lamp. The fork, handlebar, lamp housing and some small hardware remain primitive blockout parts; replace or refine those with authored production meshes during the next art pass. Do not overwrite generated material assets without checking their references.
 
 The generator sets a warm key light, cool fill, warm rim, workshop floor/backdrop, camera target and the existing orbit camera component. It is editor tooling; the scene is created locally by Unity when the menu command is run, not by GitHub CI.
 ## Phase 1 — Visual Upgrade
@@ -57,7 +57,7 @@ The restoration shader now supports the following material maps while retaining 
 
 ### Validation status
 
-This repository currently documents scene setup but does not include the actual Unity scene, scooter mesh, or authored material textures. Shader compilation, visual QA, and Android profiling must therefore be completed in the full Unity project before treating this phase as visually verified.
+The editor generator now builds the additional wheel and body details procedurally and saves its generated meshes as Unity assets when the menu command is run. The actual Unity scene and generated mesh assets are still created locally by the Editor and are not committed by this source change. Shader/C# compilation, visual QA, and Android profiling must therefore be completed in the full Unity project before treating this phase as visually verified.
 
 ## Runtime material profiles
 
