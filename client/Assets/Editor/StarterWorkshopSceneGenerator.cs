@@ -907,11 +907,11 @@ namespace DioramaRestorer.Editor
             }
 
             CreateRodBetween(parent, "Rear Cowl Tail Closing Seam",
-                new Vector3(-0.19f, 0.82f, 1.205f), new Vector3(0.19f, 0.82f, 1.205f),
+                new Vector3(-0.19f, 0.937f, 1.205f), new Vector3(0.19f, 0.937f, 1.205f),
                 0.005f, darkMetal);
             for (int side = -1; side <= 1; side += 2)
                 CreatePart(parent, "Rear Cowl Tail Fastener " + side, PrimitiveType.Cylinder,
-                    new Vector3(side * 0.155f, 0.825f, 1.212f), new Vector3(0.018f, 0.006f, 0.018f),
+                    new Vector3(side * 0.155f, 0.965f, 1.212f), new Vector3(0.018f, 0.006f, 0.018f),
                     Quaternion.Euler(90f, 0f, 0f), chrome);
         }
 
