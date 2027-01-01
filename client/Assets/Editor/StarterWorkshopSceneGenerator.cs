@@ -67,6 +67,7 @@ namespace DioramaRestorer.Editor
             {
                 warnings += ValidateScooterMeshQuality(scooterRoot);
                 errors += ValidateScooterInteractionColliders(scooterRoot);
+                errors += ValidateScooterRestorationBindings(scooterRoot);
                 warnings += ValidateLightingAndReflection(scooterRoot);
                 if (mainCamera != null)
                     warnings += ValidateScooterCameraFraming(mainCamera, scooterRoot);
@@ -273,6 +274,53 @@ namespace DioramaRestorer.Editor
 
             Debug.Log("[Diorama Restorer] Scooter interaction collider scan: "
                 + validColliders + "/" + interactionSurfaceNames.Length + " primary surfaces ready.");
+            return errors;
+        }
+
+        private static int ValidateScooterRestorationBindings(GameObject scooterRoot)
+        {
+            string[] surfaceNames =
+            {
+                "Front Tyre - Rounded Tread",
+                "Rear Tyre - Rounded Tread",
+                "Front Mudguard - Curved Mesh",
+                "Rear Wheel Housing - Formed Mudguard",
+                "Front Leg Shield - Curved Pressed Panel",
+                "Footboard - Formed Pressed Deck",
+                "Rear Engine Cowl - Formed Shell"
+            };
+
+            int errors = 0;
+            int configured = 0;
+            for (int i = 0; i < surfaceNames.Length; i++)
+            {
+                Transform surface = scooterRoot.transform.Find(surfaceNames[i]);
+                if (surface == null) continue;
+
+                var bootstrap = surface.GetComponent<DioramaRestorer.Diorama.StarterWorkshopPartBootstrap>();
+                var renderer = surface.GetComponent<Renderer>();
+                if (bootstrap == null)
+                {
+                    errors++;
+                    Debug.LogError("[Diorama Restorer] Missing StarterWorkshopPartBootstrap on "
+                        + surfaceNames[i] + ".");
+                    continue;
+                }
+
+                if (renderer == null || renderer.sharedMaterial == null
+                    || renderer.sharedMaterial.shader == null
+                    || renderer.sharedMaterial.shader.name != "DioramaRestorer/UnifiedRestorationURP")
+                {
+                    errors++;
+                    Debug.LogError("[Diorama Restorer] " + surfaceNames[i]
+                        + " is not using the UnifiedRestoration shader material.");
+                    continue;
+                }
+                configured++;
+            }
+
+            Debug.Log("[Diorama Restorer] Scooter restoration binding scan: "
+                + configured + "/" + surfaceNames.Length + " surfaces configured.");
             return errors;
         }
 
