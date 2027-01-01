@@ -99,7 +99,7 @@ namespace DioramaRestorer.Editor
         private static void CreateScooter()
         {
             var root = new GameObject("Vintage Scooter - Procedural Blockout");
-            var paint = MakeMaterial("Scooter - Deep Teal Enamel", new Color(0.035f, 0.30f, 0.31f), 0.72f, 0.68f);
+            var paint = MakeMaterial("Scooter - Deep Teal Enamel", new Color(0.035f, 0.30f, 0.31f), 0.72f, 0.82f);
             var chrome = MakeMaterial("Scooter - Chrome", new Color(0.72f, 0.76f, 0.80f), 0.92f, 0.88f);
             var rubber = MakeMaterial("Scooter - Rubber", new Color(0.025f, 0.028f, 0.03f), 0f, 0.32f);
             var leather = MakeMaterial("Scooter - Saddle Leather", new Color(0.16f, 0.055f, 0.025f), 0.02f, 0.48f);
@@ -126,6 +126,7 @@ namespace DioramaRestorer.Editor
                 new Vector3(0f, 0.66f, -0.02f), new Vector3(0.48f, 0.24f, 1.25f),
                 Quaternion.identity, paint);
             CreateCurvedFrontShield(root.transform, paint);
+            AddFrontShieldEdgeFinishing(root.transform, chrome, darkMetal);
             CreateEllipsoidPart(root.transform, "Rear Engine Cowl - Rounded Shell",
                 new Vector3(0f, 0.80f, 0.66f), new Vector3(0.48f, 0.55f, 0.55f), paint);
             CreateWheelFender(root.transform, "Front Mudguard - Curved Mesh",
@@ -590,6 +591,29 @@ namespace DioramaRestorer.Editor
             CreateMeshPart(parent, "Front Leg Shield - Curved Pressed Panel", mesh, material);
         }
 
+        private static void AddFrontShieldEdgeFinishing(Transform root, Material chrome,
+            Material darkMetal)
+        {
+            // Narrow edge beads visually communicate a formed panel with a finished return.
+            CreateRodBetween(root, "Front Shield Left Rolled Edge",
+                new Vector3(-0.183f, 0.64f, -0.56f),
+                new Vector3(-0.235f, 1.40f, -0.56f), 0.010f, chrome);
+            CreateRodBetween(root, "Front Shield Right Rolled Edge",
+                new Vector3(0.183f, 0.64f, -0.56f),
+                new Vector3(0.235f, 1.40f, -0.56f), 0.010f, chrome);
+
+            // Small recessed-looking centre channel and lower mounting details.
+            CreateRodBetween(root, "Front Shield Centre Press Line",
+                new Vector3(0f, 0.78f, -0.635f),
+                new Vector3(0f, 1.28f, -0.635f), 0.006f, darkMetal);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreatePart(root, "Front Shield Lower Mount " + side, PrimitiveType.Cylinder,
+                    new Vector3(side * 0.145f, 0.70f, -0.615f),
+                    new Vector3(0.025f, 0.009f, 0.025f), Quaternion.Euler(90f, 0f, 0f), chrome);
+            }
+        }
+
         private static void CreateWheelFender(Transform parent, string name, Vector3 centre,
             float outerRadius, float innerRadius, float halfWidth, Material material)
         {
@@ -680,6 +704,11 @@ namespace DioramaRestorer.Editor
             if (material.HasProperty("_Color")) material.SetColor("_Color", color);
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+            // URP Lit clear-coat gives the enamel a layered automotive paint response.
+            if (name.Contains("Enamel") && material.HasProperty("_CoatMask"))
+                material.SetFloat("_CoatMask", 0.32f);
+            if (name.Contains("Enamel") && material.HasProperty("_CoatSmoothness"))
+                material.SetFloat("_CoatSmoothness", 0.92f);
             EditorUtility.SetDirty(material);
             return material;
         }
