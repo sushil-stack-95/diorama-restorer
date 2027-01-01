@@ -129,3 +129,10 @@ The headlamp now has a separate retaining bezel and two small bezel fasteners ar
 The latest scooter detailing pass adds a secondary engine inspection plate with four screws, backing saddles and paired fasteners at the existing exhaust clamp locations, retaining collars and bolts at the rear shock eyes, plus bearing caps and five small retainer heads on each wheel face. These fittings reuse the current blockout coordinates and materials and remain separate editable objects.
 
 The details are visual hardware approximations, not validated mechanical assemblies. In Unity, check that the inspection plate remains visible above the existing casing, exhaust saddle fasteners do not intersect the silencer, shock collars align with the damper eyes, and hub nuts remain clear of spokes and brake rotors. Unity compilation and rendered-scene QA have not yet been performed.
+
+
+## Brake, frame and lighting hardware detail
+
+The next scooter detailing pass adds front brake-caliper housings with bridge pieces and bleed screws, flexible caliper hose runs, two lower frame cross-members with gusset plates and fasteners, front axle end plates with retaining nuts and lock-pin accents, and a layered rear tail-lamp backing plate and bezel. All pieces are generated as separate editable scene objects and use the existing wheel, fork and body coordinate layout.
+
+These additions are visual blockout hardware, not validated brake or chassis engineering. In Unity, inspect caliper-to-rotor alignment, hose clearance through steering travel, cross-member clearance beneath the footboard, axle hardware clearance against the hub/spokes, and tail-lamp bezel overlap. Unity compilation and rendered-scene QA have not yet been performed.
