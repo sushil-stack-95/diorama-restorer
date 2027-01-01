@@ -238,9 +238,7 @@ namespace DioramaRestorer.Editor
             AddWheelDetails(root.transform, "Rear", new Vector3(0f, 0.41f, 0.72f), 0.335f, rotor, chrome, darkMetal);
             AddWheelDetails(root.transform, "Front", new Vector3(0f, 0.41f, -0.83f), 0.335f, rotor, chrome, darkMetal);
 
-            CreatePart(root.transform, "Lower Chassis", PrimitiveType.Cube,
-                new Vector3(0f, 0.66f, -0.02f), new Vector3(0.48f, 0.24f, 1.25f),
-                Quaternion.identity, paint);
+            CreateFormedFootboard(root.transform, paint, chrome, darkMetal);
             CreateCurvedFrontShield(root.transform, paint);
             AddFrontShieldEdgeFinishing(root.transform, chrome, darkMetal);
             CreateFormedRearCowl(root.transform, paint, chrome, darkMetal);
@@ -823,6 +821,74 @@ namespace DioramaRestorer.Editor
             label.rectTransform.localScale = new Vector3(size.z, size.z, size.z);
             label.richText = false;
             label.raycastTarget = false;
+        }
+
+        private static void CreateFormedFootboard(Transform parent, Material paint,
+            Material chrome, Material darkMetal)
+        {
+            const int lengthSegments = 16;
+            const int sectionPoints = 8;
+            var vertices = new Vector3[(lengthSegments + 1) * sectionPoints + 2];
+            var triangles = new int[(lengthSegments * sectionPoints + sectionPoints) * 6];
+            float[] sectionX = { -0.215f, 0.215f, 0.255f, 0.255f, 0.215f, -0.215f, -0.255f, -0.255f };
+            float[] sectionY = { 0.555f, 0.555f, 0.595f, 0.725f, 0.765f, 0.765f, 0.725f, 0.595f };
+
+            for (int length = 0; length <= lengthSegments; length++)
+            {
+                float t = length / (float)lengthSegments;
+                float z = Mathf.Lerp(-0.635f, 0.615f, t);
+                float endTaper = Mathf.Lerp(0.88f, 1f, Mathf.Sin(t * Mathf.PI));
+                for (int point = 0; point < sectionPoints; point++)
+                {
+                    float x = sectionX[point] * endTaper;
+                    float y = sectionY[point];
+                    if (point == 3 || point == 4 || point == 5)
+                        y += 0.012f * Mathf.Sin(t * Mathf.PI);
+                    vertices[length * sectionPoints + point] = new Vector3(x, y, z);
+                }
+            }
+
+            int ti = 0;
+            for (int length = 0; length < lengthSegments; length++)
+            for (int point = 0; point < sectionPoints; point++)
+            {
+                int nextPoint = (point + 1) % sectionPoints;
+                int a = length * sectionPoints + point;
+                int b = length * sectionPoints + nextPoint;
+                int cc = (length + 1) * sectionPoints + point;
+                int d = (length + 1) * sectionPoints + nextPoint;
+                triangles[ti++] = a; triangles[ti++] = b; triangles[ti++] = cc;
+                triangles[ti++] = b; triangles[ti++] = d; triangles[ti++] = cc;
+            }
+
+            int frontCentre = (lengthSegments + 1) * sectionPoints;
+            int rearCentre = frontCentre + 1;
+            vertices[frontCentre] = new Vector3(0f, 0.66f, -0.635f);
+            vertices[rearCentre] = new Vector3(0f, 0.66f, 0.615f);
+            for (int point = 0; point < sectionPoints; point++)
+            {
+                int nextPoint = (point + 1) % sectionPoints;
+                triangles[ti++] = frontCentre; triangles[ti++] = nextPoint; triangles[ti++] = point;
+                int rear = lengthSegments * sectionPoints;
+                triangles[ti++] = rearCentre; triangles[ti++] = rear + point; triangles[ti++] = rear + nextPoint;
+            }
+
+            var mesh = new Mesh { name = "Scooter_Formed_Footboard_Deck" };
+            mesh.vertices = vertices;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            CreateMeshPart(parent, "Footboard - Formed Pressed Deck", mesh, paint);
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreateRodBetween(parent, "Shield to Footboard Transition Bead " + side,
+                    new Vector3(side * 0.205f, 0.705f, -0.59f),
+                    new Vector3(side * 0.235f, 0.735f, -0.34f), 0.008f, chrome);
+                CreateRodBetween(parent, "Footboard Front Press Seam " + side,
+                    new Vector3(side * 0.18f, 0.772f, -0.57f),
+                    new Vector3(side * 0.18f, 0.772f, -0.43f), 0.004f, darkMetal);
+            }
         }
 
         private static void CreateFormedRearCowl(Transform parent, Material paint,
