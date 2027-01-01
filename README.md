@@ -118,3 +118,7 @@ The procedural scooter now includes four additional steering-area detail groups:
 - Left and right headlamp stays connecting the lamp area back toward the steering assembly, with separate stay fasteners.
 
 These are independent generated objects for easier inspection and editing. Their positions are based on the current blockout coordinates; confirm fit, orientation, visibility and intersections in Unity before treating the geometry as final. Unity compilation and rendered QA have not yet been performed.
+
+## Headlamp retaining detail
+
+The headlamp now has a separate retaining bezel and two small bezel fasteners around the lens area. These parts are separate generated objects so their depth and alignment can be adjusted independently. Inspect the bezel-to-lens overlap and screw placement in Unity; the current source-level geometry has not yet been rendered or visually approved.
