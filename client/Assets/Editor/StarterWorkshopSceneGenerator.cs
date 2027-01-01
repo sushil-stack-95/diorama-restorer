@@ -37,6 +37,8 @@ namespace DioramaRestorer.Editor
             errors += ValidateRendererExists("Rear Tyre - Rounded Tread");
             errors += ValidateRendererExists("Rear Engine Cowl - Formed Shell");
             errors += ValidateRendererExists("Saddle - Sculpted Leather");
+            errors += ValidateRendererExists("Saddle Support Rail Left");
+            errors += ValidateRendererExists("Saddle Support Rail Right");
             errors += ValidateRendererExists("Headlamp Lens");
             errors += ValidateObjectExists("Main Camera");
 
@@ -45,6 +47,8 @@ namespace DioramaRestorer.Editor
             var rearTyre = GameObject.Find("Rear Tyre - Rounded Tread");
             var cowl = GameObject.Find("Rear Engine Cowl - Formed Shell");
             var saddle = GameObject.Find("Saddle - Sculpted Leather");
+            var leftRail = GameObject.Find("Saddle Support Rail Left");
+            var rightRail = GameObject.Find("Saddle Support Rail Right");
 
             if (floor != null && frontTyre != null)
                 warnings += ValidateTyreGrounding("Front", floor, frontTyre);
@@ -57,18 +61,26 @@ namespace DioramaRestorer.Editor
                 var saddleRenderer = saddle.GetComponent<Renderer>();
                 if (cowlRenderer != null && saddleRenderer != null)
                 {
-                    float clearance = saddleRenderer.bounds.min.y - cowlRenderer.bounds.max.y;
-                    if (clearance < -0.025f)
+                    Bounds saddleBounds = saddleRenderer.bounds;
+                    Bounds cowlBounds = cowlRenderer.bounds;
+                    float verticalClearance = saddleBounds.min.y - cowlBounds.max.y;
+                    bool boundsIntersect = saddleBounds.Intersects(cowlBounds);
+                    if (boundsIntersect || verticalClearance < -0.025f)
                     {
                         errors++;
-                        Debug.LogError("[Diorama Restorer] Saddle/cowl bounds overlap by "
-                            + (-clearance).ToString("F3") + " m.");
+                        Debug.LogError("[Diorama Restorer] Saddle/cowl bounds intersect; "
+                            + "vertical clearance is " + verticalClearance.ToString("F3") + " m.");
                     }
                     else
                     {
-                        Debug.Log("[Diorama Restorer] Saddle/cowl vertical clearance: "
-                            + clearance.ToString("F3") + " m.");
+                        Debug.Log("[Diorama Restorer] Saddle/cowl bounds are separated; vertical "
+                            + "clearance: " + verticalClearance.ToString("F3") + " m.");
                     }
+
+                    if (leftRail != null)
+                        errors += ValidateRailSeatContact("Left", leftRail, saddle);
+                    if (rightRail != null)
+                        errors += ValidateRailSeatContact("Right", rightRail, saddle);
                 }
             }
 
@@ -98,6 +110,24 @@ namespace DioramaRestorer.Editor
                 Debug.LogError("[Diorama Restorer] Missing renderer: " + objectName);
                 return 1;
             }
+            return 0;
+        }
+
+        private static int ValidateRailSeatContact(string label, GameObject rail, GameObject saddle)
+        {
+            var railRenderer = rail.GetComponent<Renderer>();
+            var saddleRenderer = saddle.GetComponent<Renderer>();
+            if (railRenderer == null || saddleRenderer == null) return 0;
+
+            if (!railRenderer.bounds.Intersects(saddleRenderer.bounds))
+            {
+                Debug.LogError("[Diorama Restorer] " + label
+                    + " saddle support rail does not reach the saddle bounds.");
+                return 1;
+            }
+
+            Debug.Log("[Diorama Restorer] " + label
+                + " saddle support rail intersects the saddle mounting bounds.");
             return 0;
         }
 
