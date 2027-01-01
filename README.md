@@ -195,3 +195,10 @@ Tyre and mudguard dimensions now share named generator constants. The scene vali
 
 
 The wheel/fender validation also requires both generated mudguard renderers to exist, and the wheel radius/tube dimensions used by tyre, tread and clearance checks are sourced from the same named constants to reduce configuration drift.
+
+
+## Workshop scene component and collider validation
+
+The starter-scene validator now checks the Main Camera's AudioListener and orbit-camera component, validates its field-of-view and clipping-plane ranges, and confirms that the workshop floor, backdrop and restoration bench have enabled colliders. Missing required scene objects or components are reported as validation errors; trigger colliders on the backdrop or bench are reported as warnings for review.
+
+These checks verify scene wiring and basic collider availability only. They do not prove that collision shapes match the visible geometry, that the scooter has gameplay-ready interaction colliders, or that physics behaves correctly at runtime. Run the validator in the Unity Editor and test actual interactions in Play mode. Unity compilation and rendered-scene QA have not been performed as part of this source update.
