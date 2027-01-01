@@ -20,6 +20,96 @@ namespace DioramaRestorer.Editor
         private const string MaterialFolder = "Assets/_Game/Art/Materials";
         private const string ScenePath = SceneFolder + "/WorkshopStarter.unity";
 
+        [MenuItem("Diorama Restorer/Validate Starter Workshop Scene")]
+        public static void ValidateGeneratedScene()
+        {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
+            {
+                Debug.LogError("[Diorama Restorer] Workshop scene not found. Generate it before validation.");
+                return;
+            }
+
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            int errors = 0;
+            int warnings = 0;
+
+            errors += ValidateRendererExists("Front Tyre - Rounded Tread");
+            errors += ValidateRendererExists("Rear Tyre - Rounded Tread");
+            errors += ValidateRendererExists("Rear Engine Cowl - Formed Shell");
+            errors += ValidateRendererExists("Saddle - Sculpted Leather");
+            errors += ValidateRendererExists("Headlamp Lens");
+            errors += ValidateRendererExists("Main Camera");
+
+            var floor = GameObject.Find("Workshop Floor");
+            var frontTyre = GameObject.Find("Front Tyre - Rounded Tread");
+            var rearTyre = GameObject.Find("Rear Tyre - Rounded Tread");
+            var cowl = GameObject.Find("Rear Engine Cowl - Formed Shell");
+            var saddle = GameObject.Find("Saddle - Sculpted Leather");
+
+            if (floor != null && frontTyre != null)
+                warnings += ValidateTyreGrounding("Front", floor, frontTyre);
+            if (floor != null && rearTyre != null)
+                warnings += ValidateTyreGrounding("Rear", floor, rearTyre);
+
+            if (cowl != null && saddle != null)
+            {
+                var cowlRenderer = cowl.GetComponent<Renderer>();
+                var saddleRenderer = saddle.GetComponent<Renderer>();
+                if (cowlRenderer != null && saddleRenderer != null)
+                {
+                    float clearance = saddleRenderer.bounds.min.y - cowlRenderer.bounds.max.y;
+                    if (clearance < -0.025f)
+                    {
+                        errors++;
+                        Debug.LogError("[Diorama Restorer] Saddle/cowl bounds overlap by "
+                            + (-clearance).ToString("F3") + " m.");
+                    }
+                    else
+                    {
+                        Debug.Log("[Diorama Restorer] Saddle/cowl vertical clearance: "
+                            + clearance.ToString("F3") + " m.");
+                    }
+                }
+            }
+
+            if (errors == 0)
+                Debug.Log("[Diorama Restorer] Structural validation passed with " + warnings
+                    + " grounding warning(s). Rendered visual QA still requires a Unity view.");
+            else
+                Debug.LogError("[Diorama Restorer] Structural validation found " + errors
+                    + " error(s) and " + warnings + " warning(s).");
+        }
+
+        private static int ValidateRendererExists(string objectName)
+        {
+            var go = GameObject.Find(objectName);
+            if (go == null || go.GetComponent<Renderer>() == null)
+            {
+                Debug.LogError("[Diorama Restorer] Missing renderer: " + objectName);
+                return 1;
+            }
+            return 0;
+        }
+
+        private static int ValidateTyreGrounding(string label, GameObject floor, GameObject tyre)
+        {
+            var floorRenderer = floor.GetComponent<Renderer>();
+            var tyreRenderer = tyre.GetComponent<Renderer>();
+            if (floorRenderer == null || tyreRenderer == null) return 0;
+
+            float gap = tyreRenderer.bounds.min.y - floorRenderer.bounds.max.y;
+            if (Mathf.Abs(gap) > 0.035f)
+            {
+                Debug.LogWarning("[Diorama Restorer] " + label + " tyre/floor gap is "
+                    + gap.ToString("F3") + " m; expected near-zero contact.");
+                return 1;
+            }
+
+            Debug.Log("[Diorama Restorer] " + label + " tyre contact gap: "
+                + gap.ToString("F3") + " m.");
+            return 0;
+        }
+
         [MenuItem("Diorama Restorer/Generate Starter Workshop Scene")]
         public static void Generate()
         {
