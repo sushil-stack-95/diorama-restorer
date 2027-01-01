@@ -470,6 +470,15 @@ namespace DioramaRestorer.Editor
             CreatePart(root.transform, "Headlamp Lens", PrimitiveType.Sphere,
                 new Vector3(0f, 1.58f, -0.83f), new Vector3(0.055f, 0.14f, 0.14f),
                 Quaternion.identity, lamp);
+            CreatePart(root.transform, "Headlamp Lens Retaining Bezel", PrimitiveType.Cylinder,
+                new Vector3(0f, 1.58f, -0.875f), new Vector3(0.066f, 0.155f, 0.155f),
+                Quaternion.Euler(90f, 0f, 0f), darkMetal);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreatePart(root.transform, "Headlamp Bezel Screw " + side, PrimitiveType.Sphere,
+                    new Vector3(side * 0.105f, 1.58f, -0.885f),
+                    new Vector3(0.009f, 0.009f, 0.006f), Quaternion.identity, chrome);
+            }
 
             CreatePart(root.transform, "Left Mirror Stem", PrimitiveType.Cylinder,
                 new Vector3(-0.25f, 1.98f, -0.55f), new Vector3(0.018f, 0.23f, 0.018f),
