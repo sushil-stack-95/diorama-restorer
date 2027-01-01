@@ -41,6 +41,12 @@ The restoration shader now supports the following material maps while retaining 
 
 This repository currently documents scene setup but does not include the actual Unity scene, scooter mesh, or authored material textures. Shader compilation, visual QA, and Android profiling must therefore be completed in the full Unity project before treating this phase as visually verified.
 
+## Runtime material profiles
+
+`DioramaMaterialBinder` applies reusable material presets through `MaterialPropertyBlock`, avoiding per-renderer material instantiation. Add it to a scooter part or material-family parent, assign its target renderers, choose a preset (PaintedMetal, Chrome, Rubber, Leather, Glass, Wood or Stone), and optionally assign detail maps. Use separate binders for different material families; the component applies safe mobile-oriented defaults and only enables the metallic/AO maps when textures are assigned. Custom values can be enabled for art-directed overrides.
+
+Suggested Vintage Scooter mapping: chassis and cowling → PaintedMetal; headlight housing and trim → Chrome; tyres → Rubber; saddle → Leather; mirror lens → Glass.
+
 ## Quick Scene Setup (Vertical Slice `diorama_001`)
 1. Place meshes with pivots named `part_*` and child anchor transforms named `socket_*` matching `../shared/catalog/diorama_001.json`.
 2. Assign `UnifiedRestoration.shader` to restorable part materials and `MaskBrushBlit.shader` to the `MaskPainter.brushBlitMaterial` slot.
