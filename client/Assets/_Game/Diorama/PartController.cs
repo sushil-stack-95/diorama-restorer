@@ -56,6 +56,7 @@ namespace DioramaRestorer.Diorama
         private bool _isSettling;
         private Vector3 _targetPos;
         private Quaternion _targetRot;
+        private readonly Dictionary<string, float> _stageProgress = new();
 
         public event Action<PartController> OnPartSnapped;
         public event Action<PartController, string> OnSnapBlocked;
@@ -64,6 +65,7 @@ namespace DioramaRestorer.Diorama
         {
             Manifest = manifest;
             TargetSocket = socket;
+            _stageProgress.Clear();
             IsSnapped = !manifest.startsDetached;
             IsPuzzleSolved = manifest.puzzle == null;
             if (socket != null)
@@ -71,6 +73,25 @@ namespace DioramaRestorer.Diorama
                 socket.ConfigureFromManifest(manifest);
                 if (IsSnapped) socket.IsOccupied = true;
             }
+        }
+
+        public void UpdateStageProgress(string stage, float progress)
+        {
+            if (string.IsNullOrWhiteSpace(stage)) return;
+            _stageProgress[stage] = Mathf.Clamp01(progress);
+        }
+
+        private bool HasRequiredRestorationProgress()
+        {
+            if (Manifest?.stages == null || Manifest.stages.Length == 0) return true;
+            float threshold = Mathf.Clamp01(Manifest.cleanThreshold);
+            foreach (string stage in Manifest.stages)
+            {
+                if (string.IsNullOrWhiteSpace(stage)) continue;
+                if (!_stageProgress.TryGetValue(stage, out float progress) || progress < threshold)
+                    return false;
+            }
+            return true;
         }
 
         public bool AreDependenciesSatisfied(HashSet<string> snappedIds)
@@ -91,6 +112,13 @@ namespace DioramaRestorer.Diorama
             {
                 TargetSocket.SetPreviewVisible(true, blockedByDependency: true);
                 OnSnapBlocked?.Invoke(this, "dependency");
+                return false;
+            }
+
+            if (!HasRequiredRestorationProgress())
+            {
+                TargetSocket.SetPreviewVisible(true, blockedByDependency: true);
+                OnSnapBlocked?.Invoke(this, "restoration");
                 return false;
             }
 
