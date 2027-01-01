@@ -307,6 +307,14 @@ namespace DioramaRestorer.Editor
                     continue;
                 }
 
+                if (!bootstrap.HasValidConfiguration || !bootstrap.HasBrushMaterial)
+                {
+                    errors++;
+                    Debug.LogError("[Diorama Restorer] " + surfaceNames[i]
+                        + " has incomplete manifest stages or a missing mask brush material.");
+                    continue;
+                }
+
                 if (renderer == null || renderer.sharedMaterial == null
                     || renderer.sharedMaterial.shader == null
                     || renderer.sharedMaterial.shader.name != "DioramaRestorer/UnifiedRestorationURP")
