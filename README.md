@@ -32,3 +32,9 @@ The procedural workshop generator now applies differentiated surface responses t
 - **Brake rotors/tool metal:** controlled mid-to-high metallic response with less polish than the chrome trim.
 
 These are material parameter refinements, not a replacement for authored PBR texture maps. Fine-grain rubber bump, leather grain, paint micro-scratches and physically captured environment reflections still require texture assets and in-Unity visual tuning. The generator has not yet been compiled or rendered in Unity, so shader-property compatibility and the final appearance must be checked in the Editor.
+
+## Procedural PBR surface maps
+
+The workshop generator now creates small deterministic surface textures in `Assets/_Game/Art/Textures/` for enamel paint, rubber, leather, wood and concrete. Each applicable material receives a subtle greyscale albedo modulation map and a generated normal map; rubber and leather use stronger surface variation than the painted bodywork. The generator imports normal textures with Unity's Normal Map texture type before assigning them to the material.
+
+These are procedural micro-surface breakup maps, not bespoke scanned materials or finished UV-authored assets. The maps are intentionally subtle and tileable; inspect scale and intensity on the generated scooter in Unity, especially on curved meshes and small parts. Chrome and polished metal are left texture-free so their reflection response is not blurred by unnecessary surface noise. The scene still needs Unity Editor compilation and visual QA.
