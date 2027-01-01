@@ -92,3 +92,5 @@ If `stages` is null or empty, the part keeps its previous assembly behavior. The
 - Check normal-map tangent basis, shadow casting, depth texture and before/after wipe on device.
 - Compare scooter body, chrome, rubber and seat materials under the intended workshop lighting.
 - Capture Android GPU/frame-time and memory measurements before tuning texture sizes or shader variants.
+
+The latest grounding/depth pass lowers both scooter wheel centres by 0.02 scene units so the rounded tyre profile meets the workshop floor surface (the floor top is at y=-0.02). It also adds a low back-wall skirting strip and two narrow structural pilasters to give the workshop stronger architectural scale while keeping the central display zone clear. These are geometry/layout adjustments only; confirm tyre contact, cast shadows and prop framing in the generated Unity scene because no Editor render or device capture has been performed.
