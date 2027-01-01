@@ -117,6 +117,11 @@ namespace DioramaRestorer.Editor
                 new Vector3(0f, 0.43f, -0.83f), new Vector3(0.185f, 0.20f, 0.20f),
                 Quaternion.Euler(0f, 0f, 90f), chrome);
 
+            var rotor = MakeMaterial("Scooter - Brake Rotor", new Color(0.38f, 0.41f, 0.43f), 0.88f, 0.72f);
+            var darkMetal = MakeMaterial("Scooter - Dark Hardware", new Color(0.075f, 0.085f, 0.09f), 0.78f, 0.55f);
+            AddWheelDetails(root.transform, "Rear", new Vector3(0f, 0.43f, 0.72f), 0.335f, rotor, chrome, darkMetal);
+            AddWheelDetails(root.transform, "Front", new Vector3(0f, 0.43f, -0.83f), 0.335f, rotor, chrome, darkMetal);
+
             CreatePart(root.transform, "Lower Chassis", PrimitiveType.Cube,
                 new Vector3(0f, 0.66f, -0.02f), new Vector3(0.48f, 0.24f, 1.25f),
                 Quaternion.identity, paint);
@@ -154,6 +159,11 @@ namespace DioramaRestorer.Editor
                 new Vector3(-0.30f, 2.18f, -0.55f), new Vector3(0.11f, 0.07f, 0.12f), chrome);
             CreateEllipsoidPart(root.transform, "Right Mirror - Rounded Housing",
                 new Vector3(0.30f, 2.18f, -0.55f), new Vector3(0.11f, 0.07f, 0.12f), chrome);
+
+            var amber = MakeMaterial("Scooter - Amber Indicator", new Color(1f, 0.34f, 0.035f), 0.08f, 0.62f);
+            amber.EnableKeyword("_EMISSION");
+            amber.SetColor("_EmissionColor", new Color(0.28f, 0.055f, 0.005f));
+            AddScooterDetails(root.transform, chrome, paint, rubber, amber, darkMetal);
 
             var stand = CreatePart(root.transform, "Centre Stand", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.20f, 0.22f), new Vector3(0.025f, 0.27f, 0.025f),
@@ -201,6 +211,167 @@ namespace DioramaRestorer.Editor
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             CreateMeshPart(parent, name, mesh, material);
+        }
+
+
+        private static void AddWheelDetails(Transform parent, string label, Vector3 centre,
+            float wheelRadius, Material rotor, Material chrome, Material darkMetal)
+        {
+            // Twin slim brake rotors sit just outside each hub face.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float x = side * 0.112f;
+                CreateBrakeRotor(parent, label + " Brake Rotor " + side, centre, x,
+                    wheelRadius * 0.72f, rotor, darkMetal);
+                CreateWheelSpokes(parent, label + " Spokes " + side, centre, x,
+                    wheelRadius * 0.91f, chrome);
+            }
+
+            // Compact axle caps and a visible rear/front hub fastener.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreatePart(parent, label + " Axle Cap " + side, PrimitiveType.Cylinder,
+                    new Vector3(side * 0.145f, centre.y, centre.z),
+                    new Vector3(0.055f, 0.055f, 0.055f),
+                    Quaternion.Euler(0f, 0f, 90f), darkMetal);
+            }
+            CreateTyreTread(parent, label + " Tyre Tread", centre, wheelRadius, 0.095f, darkMetal);
+        }
+
+        private static void CreateBrakeRotor(Transform parent, string name, Vector3 centre,
+            float x, float radius, Material material, Material darkMetal)
+        {
+            const int segments = 48;
+            const float innerRadius = 0.095f;
+            var vertices = new Vector3[(segments + 1) * 2];
+            var triangles = new int[segments * 6];
+            for (int i = 0; i <= segments; i++)
+            {
+                float a = i / (float)segments * Mathf.PI * 2f;
+                float y = Mathf.Cos(a);
+                float z = Mathf.Sin(a);
+                vertices[i * 2] = new Vector3(x, centre.y + y * radius, centre.z + z * radius);
+                vertices[i * 2 + 1] = new Vector3(x, centre.y + y * innerRadius, centre.z + z * innerRadius);
+                if (i == segments) continue;
+                int k = i * 6;
+                int p = i * 2;
+                triangles[k] = p; triangles[k + 1] = p + 2; triangles[k + 2] = p + 1;
+                triangles[k + 3] = p + 1; triangles[k + 4] = p + 2; triangles[k + 5] = p + 3;
+            }
+            var mesh = new Mesh { name = name.Replace(" ", "_") };
+            mesh.vertices = vertices;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            CreateMeshPart(parent, name, mesh, material);
+
+            // Six dark rotor drill marks provide a perforated-disc read at game scale.
+            for (int i = 0; i < 6; i++)
+            {
+                float a = i / 6f * Mathf.PI * 2f;
+                var p = new Vector3(x + Mathf.Sign(x) * 0.002f,
+                    centre.y + Mathf.Cos(a) * radius * 0.78f,
+                    centre.z + Mathf.Sin(a) * radius * 0.78f);
+                CreatePart(parent, name + " Drill " + i, PrimitiveType.Sphere, p,
+                    new Vector3(0.008f, 0.018f, 0.018f), Quaternion.identity, darkMetal);
+            }
+        }
+
+        private static void CreateWheelSpokes(Transform parent, string name, Vector3 centre,
+            float x, float radius, Material material)
+        {
+            const int spokeCount = 10;
+            for (int i = 0; i < spokeCount; i++)
+            {
+                float a = i / (float)spokeCount * Mathf.PI * 2f;
+                float b = a + Mathf.PI / spokeCount;
+                var start = new Vector3(x, centre.y + Mathf.Cos(a) * 0.105f,
+                    centre.z + Mathf.Sin(a) * 0.105f);
+                var end = new Vector3(x, centre.y + Mathf.Cos(b) * radius,
+                    centre.z + Mathf.Sin(b) * radius);
+                CreateRodBetween(parent, name + " " + i, start, end, 0.009f, material);
+            }
+        }
+
+        private static void CreateTyreTread(Transform parent, string name, Vector3 centre,
+            float majorRadius, float tubeRadius, Material material)
+        {
+            const int around = 48;
+            const int across = 3;
+            var vertices = new Vector3[around * across * 4];
+            var triangles = new int[around * across * 6];
+            int vi = 0, ti = 0;
+            for (int i = 0; i < around; i++)
+            {
+                float a0 = (i + 0.12f) / around * Mathf.PI * 2f;
+                float a1 = (i + 0.88f) / around * Mathf.PI * 2f;
+                for (int row = 0; row < across; row++)
+                {
+                    float x0 = Mathf.Lerp(-tubeRadius * 0.82f, tubeRadius * 0.82f, row / (float)across);
+                    float x1 = Mathf.Lerp(-tubeRadius * 0.82f, tubeRadius * 0.82f, (row + 1f) / across);
+                    float r = majorRadius + tubeRadius + 0.006f;
+                    vertices[vi++] = new Vector3(x0, centre.y + Mathf.Cos(a0) * r, centre.z + Mathf.Sin(a0) * r);
+                    vertices[vi++] = new Vector3(x0, centre.y + Mathf.Cos(a1) * r, centre.z + Mathf.Sin(a1) * r);
+                    vertices[vi++] = new Vector3(x1, centre.y + Mathf.Cos(a0) * r, centre.z + Mathf.Sin(a0) * r);
+                    vertices[vi++] = new Vector3(x1, centre.y + Mathf.Cos(a1) * r, centre.z + Mathf.Sin(a1) * r);
+                    int p = vi - 4;
+                    triangles[ti++] = p; triangles[ti++] = p + 1; triangles[ti++] = p + 2;
+                    triangles[ti++] = p + 2; triangles[ti++] = p + 1; triangles[ti++] = p + 3;
+                }
+            }
+            var mesh = new Mesh { name = name.Replace(" ", "_") };
+            mesh.vertices = vertices;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            CreateMeshPart(parent, name, mesh, material);
+        }
+
+        private static void CreateRodBetween(Transform parent, string name, Vector3 start,
+            Vector3 end, float radius, Material material)
+        {
+            Vector3 delta = end - start;
+            var rod = CreatePart(parent, name, PrimitiveType.Cylinder,
+                (start + end) * 0.5f, new Vector3(radius, delta.magnitude * 0.5f, radius),
+                Quaternion.FromToRotation(Vector3.up, delta.normalized), material);
+            rod.isStatic = false;
+        }
+
+        private static void AddScooterDetails(Transform root, Material chrome, Material paint,
+            Material rubber, Material amber)
+        {
+            // Rear twin shock absorbers.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var top = new Vector3(side * 0.31f, 0.99f, 0.50f);
+                var bottom = new Vector3(side * 0.31f, 0.48f, 0.72f);
+                CreateRodBetween(root, "Rear Suspension Damper " + side, bottom, top, 0.035f, chrome);
+                CreateRodBetween(root, "Rear Suspension Spring Core " + side, bottom, top, 0.012f, rubber);
+                CreatePart(root, "Rear Shock Upper Mount " + side, PrimitiveType.Sphere,
+                    top, new Vector3(0.065f, 0.065f, 0.065f), Quaternion.identity, darkHardware);
+            }
+
+            // Front fork gaiters and restrained chrome body rails.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreatePart(root, "Front Fork Gaiter " + side, PrimitiveType.Cylinder,
+                    new Vector3(side * 0.075f, 0.78f, -0.82f), new Vector3(0.07f, 0.13f, 0.07f),
+                    Quaternion.identity, rubber);
+                CreateRodBetween(root, "Side Chrome Rail " + side,
+                    new Vector3(side * 0.255f, 0.73f, -0.35f),
+                    new Vector3(side * 0.255f, 0.77f, 0.45f), 0.018f, chrome);
+            }
+
+            // Amber front indicators and a compact rear tail lamp.
+            CreatePart(root, "Left Front Indicator", PrimitiveType.Sphere,
+                new Vector3(-0.28f, 1.34f, -0.66f), new Vector3(0.07f, 0.055f, 0.065f),
+                Quaternion.identity, amber);
+            CreatePart(root, "Right Front Indicator", PrimitiveType.Sphere,
+                new Vector3(0.28f, 1.34f, -0.66f), new Vector3(0.07f, 0.055f, 0.065f),
+                Quaternion.identity, amber);
+            CreatePart(root, "Rear Tail Lamp", PrimitiveType.Sphere,
+                new Vector3(0f, 1.12f, 1.12f), new Vector3(0.11f, 0.07f, 0.055f),
+                Quaternion.identity, amber);
         }
 
         private static void CreateEllipsoidPart(Transform parent, string name, Vector3 position,
