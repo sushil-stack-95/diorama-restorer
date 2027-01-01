@@ -124,15 +124,12 @@ namespace DioramaRestorer.Editor
             CreatePart(root.transform, "Lower Chassis", PrimitiveType.Cube,
                 new Vector3(0f, 0.66f, -0.02f), new Vector3(0.48f, 0.24f, 1.25f),
                 Quaternion.identity, paint);
-            CreatePart(root.transform, "Front Leg Shield", PrimitiveType.Capsule,
-                new Vector3(0f, 1.02f, -0.55f), new Vector3(0.22f, 0.72f, 0.16f),
-                Quaternion.Euler(90f, 0f, 0f), paint);
+            CreateCurvedFrontShield(root.transform, paint);
             CreatePart(root.transform, "Rear Engine Cowl", PrimitiveType.Sphere,
                 new Vector3(0f, 0.80f, 0.66f), new Vector3(0.48f, 0.55f, 0.55f),
                 Quaternion.identity, paint);
-            CreatePart(root.transform, "Front Mudguard", PrimitiveType.Sphere,
-                new Vector3(0f, 0.77f, -0.83f), new Vector3(0.46f, 0.18f, 0.58f),
-                Quaternion.identity, paint);
+            CreateWheelFender(root.transform, "Front Mudguard - Curved Mesh",
+                new Vector3(0f, 0.43f, -0.83f), 0.54f, 0.50f, 0.28f, paint);
 
             CreatePart(root.transform, "Front Fork", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.95f, -0.82f), new Vector3(0.055f, 0.48f, 0.055f),
@@ -170,6 +167,105 @@ namespace DioramaRestorer.Editor
                 new Vector3(0f, 0.20f, 0.22f), new Vector3(0.025f, 0.27f, 0.025f),
                 Quaternion.Euler(0f, 0f, 12f), chrome);
             stand.isStatic = false;
+        }
+
+        private static void CreateCurvedFrontShield(Transform parent, Material material)
+        {
+            const int widthSegments = 12;
+            const int heightSegments = 14;
+            const float halfWidth = 0.235f;
+            const float height = 0.76f;
+            var vertices = new Vector3[(widthSegments + 1) * (heightSegments + 1)];
+            var triangles = new int[widthSegments * heightSegments * 6];
+
+            for (int y = 0; y <= heightSegments; y++)
+            {
+                float v = y / (float)heightSegments;
+                for (int x = 0; x <= widthSegments; x++)
+                {
+                    float u = x / (float)widthSegments;
+                    float across = (u * 2f) - 1f;
+                    float widthTaper = Mathf.Lerp(0.78f, 1f, v);
+                    float px = across * halfWidth * widthTaper;
+                    float py = 0.64f + v * height;
+                    // A gently crowned pressed-metal panel, fuller at the centre.
+                    float pz = -0.56f - (1f - across * across) * 0.075f
+                        + Mathf.Sin(v * Mathf.PI) * 0.018f;
+                    vertices[y * (widthSegments + 1) + x] = new Vector3(px, py, pz);
+                }
+            }
+
+            int ti = 0;
+            for (int y = 0; y < heightSegments; y++)
+            for (int x = 0; x < widthSegments; x++)
+            {
+                int a = y * (widthSegments + 1) + x;
+                int b = a + widthSegments + 1;
+                triangles[ti++] = a; triangles[ti++] = b; triangles[ti++] = a + 1;
+                triangles[ti++] = a + 1; triangles[ti++] = b; triangles[ti++] = b + 1;
+            }
+
+            var mesh = new Mesh { name = "Scooter_Front_Shield_Curved" };
+            mesh.vertices = vertices;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            CreateMeshPart(parent, "Front Leg Shield - Curved Pressed Panel", mesh, material);
+        }
+
+        private static void CreateWheelFender(Transform parent, string name, Vector3 centre,
+            float outerRadius, float innerRadius, float halfWidth, Material material)
+        {
+            const int arcSegments = 28;
+            const int widthSegments = 4;
+            var vertices = new Vector3[(arcSegments + 1) * (widthSegments + 1)];
+            var triangles = new int[arcSegments * widthSegments * 6];
+
+            for (int a = 0; a <= arcSegments; a++)
+            {
+                float angle = Mathf.Lerp(-68f, 68f, a / (float)arcSegments) * Mathf.Deg2Rad;
+                float radius = Mathf.Lerp(innerRadius, outerRadius, 0.5f);
+                for (int w = 0; w <= widthSegments; w++)
+                {
+                    float across = Mathf.Lerp(-halfWidth, halfWidth, w / (float)widthSegments);
+                    float y = centre.y + Mathf.Cos(angle) * radius;
+                    float z = centre.z + Mathf.Sin(angle) * radius;
+                    vertices[a * (widthSegments + 1) + w] = new Vector3(across, y, z);
+                }
+            }
+
+            int ti = 0;
+            for (int a = 0; a < arcSegments; a++)
+            for (int w = 0; w < widthSegments; w++)
+            {
+                int p = a * (widthSegments + 1) + w;
+                int q = p + widthSegments + 1;
+                triangles[ti++] = p; triangles[ti++] = p + 1; triangles[ti++] = q;
+                triangles[ti++] = p + 1; triangles[ti++] = q + 1; triangles[ti++] = q;
+            }
+
+            var mesh = new Mesh { name = name.Replace(" ", "_") };
+            mesh.vertices = vertices;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            CreateMeshPart(parent, name, mesh, material);
+        }
+
+        private static void CreateMeshPart(Transform parent, string name, Mesh mesh, Material material)
+        {
+            string meshFolder = "Assets/_Game/Art/Meshes";
+            EnsureFolder("Assets/_Game/Art", "Meshes");
+            string assetPath = AssetDatabase.GenerateUniqueAssetPath(meshFolder + "/" +
+                mesh.name + ".asset");
+            AssetDatabase.CreateAsset(mesh, assetPath);
+
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var filter = go.AddComponent<MeshFilter>();
+            filter.sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(assetPath);
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
         }
 
         private static GameObject CreatePart(Transform parent, string name, PrimitiveType type,
