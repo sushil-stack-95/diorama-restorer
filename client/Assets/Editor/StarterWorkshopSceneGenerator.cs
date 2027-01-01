@@ -2437,6 +2437,9 @@ namespace DioramaRestorer.Editor
                 "Rear Engine Cowl - Formed Shell"
             };
 
+            Material brushMaterial = CreateMaskBrushMaterial();
+            if (brushMaterial == null) return;
+
             for (int i = 0; i < surfaceNames.Length; i++)
             {
                 GameObject surface = GameObject.Find(surfaceNames[i]);
@@ -2464,6 +2467,7 @@ namespace DioramaRestorer.Editor
                     bootstrap = surface.AddComponent<DioramaRestorer.Diorama.StarterWorkshopPartBootstrap>();
 
                 bootstrap.Configure(
+                    brushMaterial,
                     "scooter_" + i.ToString("00"),
                     surfaceNames[i],
                     new[] { "dust", "rust", "polish", "paint" },
@@ -2472,6 +2476,29 @@ namespace DioramaRestorer.Editor
                 EditorUtility.SetDirty(bootstrap);
                 EditorUtility.SetDirty(renderer);
             }
+        }
+
+        private static Material CreateMaskBrushMaterial()
+        {
+            const string shaderName = "Hidden/DioramaRestorer/MaskBrushBlit";
+            Shader shader = Shader.Find(shaderName);
+            if (shader == null)
+            {
+                Debug.LogError("[Diorama Restorer] Mask brush shader not found: " + shaderName + ".");
+                return null;
+            }
+
+            const string folder = "Assets/_Game/Art/Materials";
+            EnsureFolder("Assets/_Game/Art", "Materials");
+            const string path = folder + "/Starter_MaskBrushBlit.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null && material.shader == shader) return material;
+
+            material = new Material(shader) { name = "Starter Mask Brush Blit" };
+            if (AssetDatabase.LoadAssetAtPath<Material>(path) != null)
+                AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(material, path);
+            return AssetDatabase.LoadAssetAtPath<Material>(path);
         }
 
         private static Material CreateRestorationMaterial(Renderer target, string surfaceName)
