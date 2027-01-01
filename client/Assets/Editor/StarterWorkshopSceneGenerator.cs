@@ -613,6 +613,7 @@ namespace DioramaRestorer.Editor
             ConfigureEnvironment();
             CreateWorkshop();
             CreateScooter();
+            ConfigureScooterRestorationBindings();
 
             var pivot = new GameObject("CameraTarget_Scooter").transform;
             pivot.position = new Vector3(0f, 1.05f, 0f);
@@ -2373,6 +2374,107 @@ namespace DioramaRestorer.Editor
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             CreateMeshPart(parent, name, mesh, material);
+        }
+
+        private static void ConfigureScooterRestorationBindings()
+        {
+            string[] surfaceNames =
+            {
+                "Front Tyre - Rounded Tread",
+                "Rear Tyre - Rounded Tread",
+                "Front Mudguard - Curved Mesh",
+                "Rear Wheel Housing - Formed Mudguard",
+                "Front Leg Shield - Curved Pressed Panel",
+                "Footboard - Formed Pressed Deck",
+                "Rear Engine Cowl - Formed Shell"
+            };
+
+            for (int i = 0; i < surfaceNames.Length; i++)
+            {
+                GameObject surface = GameObject.Find(surfaceNames[i]);
+                if (surface == null)
+                {
+                    Debug.LogError("[Diorama Restorer] Cannot bind restoration workflow; missing surface: "
+                        + surfaceNames[i] + ".");
+                    continue;
+                }
+
+                var renderer = surface.GetComponent<Renderer>();
+                if (renderer == null)
+                {
+                    Debug.LogError("[Diorama Restorer] Cannot bind restoration workflow; missing renderer on "
+                        + surfaceNames[i] + ".");
+                    continue;
+                }
+
+                Material restorationMaterial = CreateRestorationMaterial(renderer, surfaceNames[i]);
+                if (restorationMaterial == null) continue;
+                renderer.sharedMaterial = restorationMaterial;
+
+                var bootstrap = surface.GetComponent<DioramaRestorer.Diorama.StarterWorkshopPartBootstrap>();
+                if (bootstrap == null)
+                    bootstrap = surface.AddComponent<DioramaRestorer.Diorama.StarterWorkshopPartBootstrap>();
+
+                bootstrap.Configure(
+                    "scooter_" + i.ToString("00"),
+                    surfaceNames[i],
+                    new[] { "dust", "rust", "polish", "paint" },
+                    0.85f, 0.70f, 0.05f, 0.20f,
+                    0.90f);
+                EditorUtility.SetDirty(bootstrap);
+                EditorUtility.SetDirty(renderer);
+            }
+        }
+
+        private static Material CreateRestorationMaterial(Renderer target, string surfaceName)
+        {
+            const string shaderName = "DioramaRestorer/UnifiedRestorationURP";
+            Shader shader = Shader.Find(shaderName);
+            if (shader == null)
+            {
+                Debug.LogError("[Diorama Restorer] Restoration shader not found: " + shaderName
+                    + ". The surface will retain its original material.");
+                return null;
+            }
+
+            Material original = target.sharedMaterial;
+            string safeName = surfaceName.Replace(" ", "_").Replace("-", "_");
+            string folder = "Assets/_Game/Art/Materials";
+            EnsureFolder("Assets/_Game/Art", "Materials");
+            string path = AssetDatabase.GenerateUniqueAssetPath(folder + "/Restoration_" + safeName + ".mat");
+            var material = new Material(shader) { name = "Restoration " + surfaceName };
+
+            if (original != null)
+            {
+                Texture baseMap = original.HasProperty("_BaseMap")
+                    ? original.GetTexture("_BaseMap")
+                    : original.HasProperty("_MainTex") ? original.GetTexture("_MainTex") : null;
+                Color baseColor = original.HasProperty("_BaseColor")
+                    ? original.GetColor("_BaseColor")
+                    : original.HasProperty("_Color") ? original.GetColor("_Color") : Color.white;
+                if (baseMap != null) material.SetTexture("_BaseMap", baseMap);
+                material.SetColor("_BaseColor", baseColor);
+                if (original.HasProperty("_BumpMap"))
+                {
+                    Texture normalMap = original.GetTexture("_BumpMap");
+                    if (normalMap != null) material.SetTexture("_BumpMap", normalMap);
+                    if (original.HasProperty("_BumpScale"))
+                        material.SetFloat("_BumpScale", original.GetFloat("_BumpScale"));
+                }
+                if (original.HasProperty("_Metallic"))
+                    material.SetFloat("_Metallic", original.GetFloat("_Metallic"));
+                if (original.HasProperty("_Smoothness"))
+                {
+                    float smoothness = original.GetFloat("_Smoothness");
+                    material.SetFloat("_MinSmoothness", Mathf.Clamp01(smoothness * 0.25f));
+                    material.SetFloat("_MaxSmoothness", Mathf.Clamp01(smoothness));
+                }
+            }
+
+            material.SetColor("_DustColor", new Color(0.76f, 0.72f, 0.64f, 1f));
+            material.SetColor("_RustColor", new Color(0.48f, 0.22f, 0.10f, 1f));
+            AssetDatabase.CreateAsset(material, path);
+            return AssetDatabase.LoadAssetAtPath<Material>(path);
         }
 
         private static void CreateMeshPart(Transform parent, string name, Mesh mesh, Material material)
