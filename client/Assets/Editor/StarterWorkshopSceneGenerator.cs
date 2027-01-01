@@ -1124,6 +1124,29 @@ namespace DioramaRestorer.Editor
                 new Vector3(0.246f, 0.425f, 0.72f), new Vector3(0.275f, 0.038f, 0.285f),
                 Quaternion.Euler(0f, 0f, 90f), paint);
 
+            // Two narrow stays support the rear mudguard from the body-side mounts.
+            // Their attachment points sit outside the tyre envelope and remain visible
+            // without crossing the spokes or the shock springs.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreateRodBetween(root, "Rear Mudguard Stay " + side,
+                    new Vector3(side * 0.235f, 0.70f, 0.40f),
+                    new Vector3(side * 0.245f, 0.88f, 0.58f), 0.010f, chrome);
+                CreatePart(root, "Rear Mudguard Stay Mount " + side, PrimitiveType.Cylinder,
+                    new Vector3(side * 0.245f, 0.88f, 0.58f),
+                    new Vector3(0.018f, 0.008f, 0.018f),
+                    Quaternion.Euler(90f, 0f, 0f), darkMetal);
+            }
+
+            // A compact lower transition strap ties the engine casing into the
+            // rear frame line and gives the underside a more continuous silhouette.
+            CreateRodBetween(root, "Engine Casing Lower Frame Transition",
+                new Vector3(0.245f, 0.31f, 0.47f),
+                new Vector3(0.245f, 0.31f, 0.92f), 0.018f, darkMetal);
+            CreateRodBetween(root, "Engine Casing Front Mount",
+                new Vector3(0.245f, 0.47f, 0.43f),
+                new Vector3(0.30f, 0.53f, 0.53f), 0.016f, chrome);
+
             // A raised perimeter lip, central inspection boss and evenly spaced
             // fasteners make the cover read as a serviceable cast assembly.
             const int rimSegments = 28;
@@ -1177,21 +1200,30 @@ namespace DioramaRestorer.Editor
         private static void CreateWheelFender(Transform parent, string name, Vector3 centre,
             float outerRadius, float innerRadius, float halfWidth, Material material)
         {
-            const int arcSegments = 28;
+            const int arcSegments = 36;
             const int widthSegments = 4;
-            var vertices = new Vector3[(arcSegments + 1) * (widthSegments + 1)];
-            var triangles = new int[arcSegments * widthSegments * 6];
+            if (outerRadius <= innerRadius || innerRadius <= 0f) return;
 
-            for (int a = 0; a <= arcSegments; a++)
+            int layerVertexCount = (arcSegments + 1) * (widthSegments + 1);
+            var vertices = new Vector3[layerVertexCount * 2];
+            var triangles = new int[
+                (arcSegments * widthSegments * 12) +
+                (arcSegments * 12) + (widthSegments * 12)];
+
+            for (int layer = 0; layer < 2; layer++)
             {
-                float angle = Mathf.Lerp(-68f, 68f, a / (float)arcSegments) * Mathf.Deg2Rad;
-                float radius = Mathf.Lerp(innerRadius, outerRadius, 0.5f);
-                for (int w = 0; w <= widthSegments; w++)
+                float radius = layer == 0 ? outerRadius : innerRadius;
+                int offset = layer * layerVertexCount;
+                for (int a = 0; a <= arcSegments; a++)
                 {
-                    float across = Mathf.Lerp(-halfWidth, halfWidth, w / (float)widthSegments);
-                    float y = centre.y + Mathf.Cos(angle) * radius;
-                    float z = centre.z + Mathf.Sin(angle) * radius;
-                    vertices[a * (widthSegments + 1) + w] = new Vector3(across, y, z);
+                    float angle = Mathf.Lerp(-72f, 72f, a / (float)arcSegments) * Mathf.Deg2Rad;
+                    for (int w = 0; w <= widthSegments; w++)
+                    {
+                        float across = Mathf.Lerp(-halfWidth, halfWidth, w / (float)widthSegments);
+                        vertices[offset + a * (widthSegments + 1) + w] = new Vector3(
+                            across, centre.y + Mathf.Cos(angle) * radius,
+                            centre.z + Mathf.Sin(angle) * radius);
+                    }
                 }
             }
 
@@ -1201,9 +1233,42 @@ namespace DioramaRestorer.Editor
             {
                 int p = a * (widthSegments + 1) + w;
                 int q = p + widthSegments + 1;
-                // Reverse winding so the visible outer fender surface faces away from the wheel.
+                int innerP = layerVertexCount + p;
+                int innerQ = layerVertexCount + q;
+
+                // Outer skin uses the established outward winding; inner skin reverses it.
                 triangles[ti++] = p; triangles[ti++] = q; triangles[ti++] = p + 1;
                 triangles[ti++] = p + 1; triangles[ti++] = q; triangles[ti++] = q + 1;
+                triangles[ti++] = innerP; triangles[ti++] = innerP + 1; triangles[ti++] = innerQ;
+                triangles[ti++] = innerP + 1; triangles[ti++] = innerQ + 1; triangles[ti++] = innerQ;
+
+                // Close both lateral edges so the mudguard has a real formed return.
+                if (w == 0)
+                {
+                    triangles[ti++] = p; triangles[ti++] = innerP; triangles[ti++] = q;
+                    triangles[ti++] = q; triangles[ti++] = innerP; triangles[ti++] = innerQ;
+                }
+                if (w == widthSegments - 1)
+                {
+                    triangles[ti++] = p + 1; triangles[ti++] = q + 1; triangles[ti++] = innerP + 1;
+                    triangles[ti++] = q + 1; triangles[ti++] = innerQ + 1; triangles[ti++] = innerP + 1;
+                }
+            }
+
+            // Close the two open ends of the curved strip.
+            for (int w = 0; w < widthSegments; w++)
+            {
+                int front = w;
+                int rear = arcSegments * (widthSegments + 1) + w;
+                triangles[ti++] = front; triangles[ti++] = front + 1;
+                triangles[ti++] = layerVertexCount + front;
+                triangles[ti++] = front + 1; triangles[ti++] = layerVertexCount + front + 1;
+                triangles[ti++] = layerVertexCount + front;
+
+                triangles[ti++] = rear; triangles[ti++] = layerVertexCount + rear;
+                triangles[ti++] = rear + 1;
+                triangles[ti++] = rear + 1; triangles[ti++] = layerVertexCount + rear;
+                triangles[ti++] = layerVertexCount + rear + 1;
             }
 
             var mesh = new Mesh { name = name.Replace(" ", "_") };
