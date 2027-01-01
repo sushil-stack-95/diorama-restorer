@@ -21,3 +21,14 @@ cd backend; npm test
 # 3. Launch API + playable Vintage Scooter vertical slice at http://localhost:4000/
 cd backend; npm start
 ```
+
+## Starter workshop material pass
+
+The procedural workshop generator now applies differentiated surface responses to the scooter materials:
+- **Enamel paint:** tuned metallic/smoothness values with a restrained URP clear-coat layer where the active shader exposes the supported properties.
+- **Chrome and metal hardware:** higher metallic response and tighter highlights; the reflection probe supplies the workshop environment for reflection sampling.
+- **Rubber:** non-metallic, lower-smoothness finish to avoid a wet/plastic appearance.
+- **Leather:** non-metallic satin finish rather than chrome-like highlights.
+- **Brake rotors/tool metal:** controlled mid-to-high metallic response with less polish than the chrome trim.
+
+These are material parameter refinements, not a replacement for authored PBR texture maps. Fine-grain rubber bump, leather grain, paint micro-scratches and physically captured environment reflections still require texture assets and in-Unity visual tuning. The generator has not yet been compiled or rendered in Unity, so shader-property compatibility and the final appearance must be checked in the Editor.
