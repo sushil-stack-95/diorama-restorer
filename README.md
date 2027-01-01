@@ -180,3 +180,10 @@ The scooter mesh validator now checks triangle index-array shape and verifies ev
 ## Formed scooter panel tessellation and seam shading
 
 The procedural front shield, footboard, rear cowl and wheel-fender meshes use denser longitudinal, vertical, arc and cross-width sampling to reduce visibly faceted silhouettes and broad shading steps at close camera distances. The rear cowl also averages normals across its duplicated angular seam vertices, preventing a lighting discontinuity where the shell profile wraps around. Hard-surface trim remains separate geometry so panel boundaries and rolled edges retain their distinct appearance. Unity scene rendering and close-up visual inspection are still required to confirm the final result.
+
+
+## Procedural wheel and body-shell shading refinement
+
+The next mesh-quality pass increases sampling on the rounded tyre, ellipsoid fittings, front shield, rear cowl and formed wheel fenders. The tyre and ellipsoid generators now also average normals across duplicated parametric seam vertices, reducing the chance of a thin highlight break where each generated surface wraps back to its start. Existing separate trim and hard-surface parts are left untouched so their intentional boundaries are preserved.
+
+This is a source-level geometry refinement only. Higher tessellation increases generated vertex and triangle counts, so inspect Editor generation time and mesh memory on the target machine. Confirm tyre tread alignment, shell shading, silhouette smoothness and the final material response in Unity; compilation and rendered-scene QA have not yet been performed.
