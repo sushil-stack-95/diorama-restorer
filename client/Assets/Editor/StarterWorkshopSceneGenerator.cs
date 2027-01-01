@@ -148,13 +148,38 @@ namespace DioramaRestorer.Editor
                 }
 
                 int[] triangles = mesh.triangles;
+                bool invalidTriangleIndex = false;
+                if (triangles.Length % 3 != 0)
+                {
+                    errors++;
+                    Debug.LogError("[Diorama Restorer] Mesh '" + filter.name
+                        + "' has a triangle index count that is not divisible by three.");
+                }
+
                 for (int t = 0; t + 2 < triangles.Length; t += 3)
                 {
-                    Vector3 a = vertices[triangles[t]];
-                    Vector3 b = vertices[triangles[t + 1]];
-                    Vector3 c = vertices[triangles[t + 2]];
+                    int ia = triangles[t];
+                    int ib = triangles[t + 1];
+                    int ic = triangles[t + 2];
+                    if (ia < 0 || ib < 0 || ic < 0
+                        || ia >= vertices.Length || ib >= vertices.Length || ic >= vertices.Length)
+                    {
+                        invalidTriangleIndex = true;
+                        continue;
+                    }
+
+                    Vector3 a = vertices[ia];
+                    Vector3 b = vertices[ib];
+                    Vector3 c = vertices[ic];
                     if (Vector3.Cross(b - a, c - a).sqrMagnitude < 1e-12f)
                         degenerateTriangles++;
+                }
+
+                if (invalidTriangleIndex)
+                {
+                    errors++;
+                    Debug.LogError("[Diorama Restorer] Mesh '" + filter.name
+                        + "' contains triangle indices outside its vertex array.");
                 }
 
                 Bounds bounds = mesh.bounds;
