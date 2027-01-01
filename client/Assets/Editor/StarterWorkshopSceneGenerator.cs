@@ -475,6 +475,37 @@ namespace DioramaRestorer.Editor
             }
         }
 
+        private static void CreateFlexibleCable(Transform parent, string name,
+            Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float radius, Material material)
+        {
+            const int segments = 12;
+            Vector3 previous = p0;
+            for (int i = 1; i <= segments; i++)
+            {
+                float t = i / (float)segments;
+                float oneMinusT = 1f - t;
+                Vector3 point = oneMinusT * oneMinusT * oneMinusT * p0
+                    + 3f * oneMinusT * oneMinusT * t * p1
+                    + 3f * oneMinusT * t * t * p2
+                    + t * t * t * p3;
+                CreateRodBetween(parent, name + " Segment " + i,
+                    previous, point, radius, material);
+                previous = point;
+            }
+        }
+
+        private static void AddCableRetainer(Transform parent, string name,
+            Vector3 cablePoint, Material darkMetal, Material brass)
+        {
+            // A narrow bridge and visible fastener imply a small bolted cable clip.
+            Vector3 left = cablePoint + new Vector3(-0.026f, 0.008f, 0.012f);
+            Vector3 right = cablePoint + new Vector3(0.026f, 0.008f, 0.012f);
+            CreateRodBetween(parent, name + " Clip Bridge", left, right, 0.006f, darkMetal);
+            CreatePart(parent, name + " Retainer Screw", PrimitiveType.Sphere,
+                cablePoint + new Vector3(0f, 0.012f, 0.014f),
+                new Vector3(0.012f, 0.012f, 0.008f), Quaternion.identity, brass);
+        }
+
         private static void CreateRodBetween(Transform parent, string name, Vector3 start,
             Vector3 end, float radius, Material material)
         {
@@ -655,22 +686,24 @@ namespace DioramaRestorer.Editor
             var cable = MakeMaterial("Scooter - Control Cable", new Color(0.045f, 0.052f, 0.058f), 0.18f, 0.42f);
             var brass = MakeMaterial("Scooter - Mechanical Brass", new Color(0.55f, 0.36f, 0.14f), 0.72f, 0.58f);
 
-            // Front brake and control cables follow the handlebar stem in short, readable runs.
-            CreateRodBetween(root, "Front Brake Cable Upper",
-                new Vector3(-0.31f, 1.91f, -0.56f), new Vector3(-0.24f, 1.68f, -0.62f),
-                0.009f, cable);
-            CreateRodBetween(root, "Front Brake Cable Mid",
-                new Vector3(-0.24f, 1.68f, -0.62f), new Vector3(-0.18f, 1.35f, -0.69f),
-                0.009f, cable);
-            CreateRodBetween(root, "Front Brake Cable Lower",
-                new Vector3(-0.18f, 1.35f, -0.69f), new Vector3(-0.08f, 0.90f, -0.83f),
-                0.009f, cable);
-            CreateRodBetween(root, "Throttle Cable Upper",
-                new Vector3(0.31f, 1.91f, -0.55f), new Vector3(0.27f, 1.62f, -0.60f),
-                0.007f, cable);
-            CreateRodBetween(root, "Throttle Cable Lower",
-                new Vector3(0.27f, 1.62f, -0.60f), new Vector3(0.13f, 1.05f, -0.68f),
-                0.007f, cable);
+            // Swept cable runs use multiple short segments so the routing reads as flexible,
+            // rather than as a set of rigid rods meeting at visible corners.
+            CreateFlexibleCable(root, "Front Brake Cable",
+                new Vector3(-0.31f, 1.91f, -0.56f),
+                new Vector3(-0.24f, 1.70f, -0.61f),
+                new Vector3(-0.18f, 1.28f, -0.68f),
+                new Vector3(-0.08f, 0.90f, -0.83f), 0.009f, cable);
+            CreateFlexibleCable(root, "Throttle Cable",
+                new Vector3(0.31f, 1.91f, -0.55f),
+                new Vector3(0.29f, 1.72f, -0.59f),
+                new Vector3(0.23f, 1.34f, -0.65f),
+                new Vector3(0.13f, 1.05f, -0.68f), 0.007f, cable);
+
+            // Small retainers keep the visible cable runs visually tied to the steering stem.
+            AddCableRetainer(root, "Brake Cable Guide Upper", new Vector3(-0.235f, 1.67f, -0.615f), darkMetal, brass);
+            AddCableRetainer(root, "Brake Cable Guide Lower", new Vector3(-0.145f, 1.16f, -0.725f), darkMetal, brass);
+            AddCableRetainer(root, "Throttle Cable Guide Upper", new Vector3(0.275f, 1.62f, -0.605f), darkMetal, brass);
+            AddCableRetainer(root, "Throttle Cable Guide Lower", new Vector3(0.205f, 1.22f, -0.665f), darkMetal, brass);
 
             // Fuel cap and its shallow retaining ring on the rear body shoulder.
             CreatePart(root, "Fuel Filler Brass Ring", PrimitiveType.Cylinder,
