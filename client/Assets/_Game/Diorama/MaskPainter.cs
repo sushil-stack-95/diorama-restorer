@@ -28,6 +28,11 @@ namespace DioramaRestorer.Diorama
         private InitialMaskLevels _initialLevels = new();
 
         public RenderTexture ActiveMaskTexture => _maskRT;
+
+        public void ConfigureBrushMaterial(Material material)
+        {
+            brushBlitMaterial = material;
+        }
         public event Action<float> OnProgressChanged;
         public event Action<string, float> OnStageProgressChanged;
 
