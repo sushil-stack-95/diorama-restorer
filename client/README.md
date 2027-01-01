@@ -1,6 +1,6 @@
 # Diorama Restorer — Unity Client (URP Mobile)
 
-Open `client/` in **Unity 2022.3.20f1**. The repository now includes a Unity package manifest with URP 14, Input System, Addressables, TextMeshPro and Unity Test Framework dependencies. Open the folder as a Unity project and allow Package Manager to resolve dependencies on first launch. The project scaffold is present; scene and authored 3D asset creation is the next implementation step.
+Open `client/` in **Unity 2022.3.20f1**. The repository now includes a Unity package manifest with URP 14, Input System, Addressables, TextMeshPro and Unity Test Framework dependencies. Open the folder as a Unity project and allow Package Manager to resolve dependencies on first launch. The project scaffold and an Editor menu command for generating a starter workshop scene with a procedural scooter blockout are present. The generated scene must still be created and checked in the Unity Editor.
 
 ## Directory Mapping (SDD v1.1 §3.1)
 - `Assets/_Game/Core/` — `GameStateMachine`, `SaveService` (atomic offline-first v3 save + non-blocking sync queue), `AudioHapticsService` (velocity-mapped ASMR + pentatonic chimes).
