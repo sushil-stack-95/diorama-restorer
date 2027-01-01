@@ -136,3 +136,16 @@ The details are visual hardware approximations, not validated mechanical assembl
 The next scooter detailing pass adds front brake-caliper housings with bridge pieces and bleed screws, flexible caliper hose runs, two lower frame cross-members with gusset plates and fasteners, front axle end plates with retaining nuts and lock-pin accents, and a layered rear tail-lamp backing plate and bezel. All pieces are generated as separate editable scene objects and use the existing wheel, fork and body coordinate layout.
 
 These additions are visual blockout hardware, not validated brake or chassis engineering. In Unity, inspect caliper-to-rotor alignment, hose clearance through steering travel, cross-member clearance beneath the footboard, axle hardware clearance against the hub/spokes, and tail-lamp bezel overlap. Unity compilation and rendered-scene QA have not yet been performed.
+
+## Scooter lighting, mudguard and side-panel finishing
+
+The latest finishing pass adds five detail groups to the procedural scooter:
+
+- A ruby-red rear tail-lamp lens with three shallow optical flutes and a dedicated emissive material.
+- Left/right rear amber indicators with metal stalks, mounting collars and bezels.
+- Chrome bezels and retaining details around the existing front indicator pods.
+- Paired front mudguard stays with separate fork-side and fender-side fasteners.
+- Layered rear-cowl side badge plates, inset trim and small perimeter screws.
+
+All additions are separate generated scene objects and reuse the current scooter coordinate system. They are visual detailing approximations, not certified lighting or structural components. Inspect lens overlap and emissive intensity, rear-indicator clearance around the cowl, front-stay clearance through the wheel/fork area, and side-badge contact with the formed cowl in Unity. Unity compilation and rendered-scene QA have not yet been performed.
+
