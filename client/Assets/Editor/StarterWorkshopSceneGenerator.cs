@@ -66,6 +66,7 @@ namespace DioramaRestorer.Editor
             if (scooterRoot != null)
             {
                 warnings += ValidateScooterMeshQuality(scooterRoot);
+                errors += ValidateScooterInteractionColliders(scooterRoot);
                 warnings += ValidateLightingAndReflection(scooterRoot);
                 if (mainCamera != null)
                     warnings += ValidateScooterCameraFraming(mainCamera, scooterRoot);
@@ -221,6 +222,58 @@ namespace DioramaRestorer.Editor
                 + frontLateralClearance.ToString("F3") + " m, rear lateral "
                 + rearLateralClearance.ToString("F3") + " m.");
             return warnings;
+        }
+
+        private static int ValidateScooterInteractionColliders(GameObject scooterRoot)
+        {
+            string[] interactionSurfaceNames =
+            {
+                "Front Tyre - Rounded Tread",
+                "Rear Tyre - Rounded Tread",
+                "Front Mudguard - Curved Mesh",
+                "Rear Wheel Housing - Formed Mudguard",
+                "Front Leg Shield - Curved Pressed Panel",
+                "Footboard - Formed Pressed Deck",
+                "Rear Engine Cowl - Formed Shell"
+            };
+
+            int errors = 0;
+            int validColliders = 0;
+            for (int i = 0; i < interactionSurfaceNames.Length; i++)
+            {
+                Transform surface = scooterRoot.transform.Find(interactionSurfaceNames[i]);
+                if (surface == null)
+                {
+                    errors++;
+                    Debug.LogError("[Diorama Restorer] Interaction surface is missing: "
+                        + interactionSurfaceNames[i] + ".");
+                    continue;
+                }
+
+                var meshFilter = surface.GetComponent<MeshFilter>();
+                var meshCollider = surface.GetComponent<MeshCollider>();
+                if (meshFilter == null || meshFilter.sharedMesh == null || meshCollider == null
+                    || !meshCollider.enabled || meshCollider.sharedMesh != meshFilter.sharedMesh)
+                {
+                    errors++;
+                    Debug.LogError("[Diorama Restorer] Missing, disabled or mismatched mesh interaction collider on "
+                        + interactionSurfaceNames[i] + ".");
+                    continue;
+                }
+
+                if (meshCollider.convex)
+                {
+                    errors++;
+                    Debug.LogError("[Diorama Restorer] Static interaction surface must use a non-convex mesh collider: "
+                        + interactionSurfaceNames[i] + ".");
+                    continue;
+                }
+                validColliders++;
+            }
+
+            Debug.Log("[Diorama Restorer] Scooter interaction collider scan: "
+                + validColliders + "/" + interactionSurfaceNames.Length + " primary surfaces ready.");
+            return errors;
         }
 
         private static int ValidateScooterMeshQuality(GameObject scooterRoot)
@@ -2336,6 +2389,24 @@ namespace DioramaRestorer.Editor
             filter.sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(assetPath);
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
+
+            if (IsScooterInteractionSurface(name))
+            {
+                var collider = go.AddComponent<MeshCollider>();
+                collider.sharedMesh = filter.sharedMesh;
+                collider.convex = false;
+            }
+        }
+
+        private static bool IsScooterInteractionSurface(string name)
+        {
+            return name == "Front Tyre - Rounded Tread"
+                || name == "Rear Tyre - Rounded Tread"
+                || name == "Front Mudguard - Curved Mesh"
+                || name == "Rear Wheel Housing - Formed Mudguard"
+                || name == "Front Leg Shield - Curved Pressed Panel"
+                || name == "Footboard - Formed Pressed Deck"
+                || name == "Rear Engine Cowl - Formed Shell";
         }
 
         private static GameObject CreatePart(Transform parent, string name, PrimitiveType type,
