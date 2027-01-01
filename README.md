@@ -108,3 +108,13 @@ Check the feet and bolt heads for overlap with the cable, fork and shield in Uni
 The front leg shield now has two subtle transverse press ribs in addition to its centre press line and rolled edge beads. Each rib is built from short segments whose depth is sampled from the curved shield profile, so the detail follows the panel crown instead of using a straight bar across the surface.
 
 The rib profile and dark-metal contrast are procedural approximations. Inspect their surface contact, shading, visibility and intersections with the edge trim in Unity from front and three-quarter views. Unity compilation and rendered visual QA remain pending.
+
+## Steering and front-fork mechanical detailing
+
+The procedural scooter now includes four additional steering-area detail groups:
+
+- An upper steering-stem collar, handlebar clamp bridge and paired clamp bolts.
+- Paired lower front-fork clamp bands with visible pinch bolts.
+- Left and right headlamp stays connecting the lamp area back toward the steering assembly, with separate stay fasteners.
+
+These are independent generated objects for easier inspection and editing. Their positions are based on the current blockout coordinates; confirm fit, orientation, visibility and intersections in Unity before treating the geometry as final. Unity compilation and rendered QA have not yet been performed.
