@@ -54,6 +54,18 @@ Suggested Vintage Scooter mapping: chassis and cowling → PaintedMetal; headlig
 4. Add the starter shelf (`diorama_001`–`diorama_003`) to the **Local/Built-In** Addressables group so onboarding stays offline-ready.
 5. Before committing new assets, run: `python ../tools/asset-validator/validate_assets.py`.
 
+## Restoration-gated part assembly
+
+`PartController` checks each stage listed in `PartManifest.stages` against `cleanThreshold` before allowing a detached part to snap into its socket. A blocked drop reports `restoration` through `OnSnapBlocked`.
+
+To enable the gate in a scene:
+1. Add `PartRestorationProgressLink` beside the part's `MaskPainter` and `PartController` components.
+2. Assign the matching painter and controller references in the Inspector (or keep them on the same GameObject and use Reset auto-assignment).
+3. Ensure `PartManifest.stages` contains stage keys used by the painter: `dust`, `rust`, `polish` and/or `paint`.
+4. Set `cleanThreshold` to the required completion ratio (for example, `0.9` means 90% stage completion).
+
+If `stages` is null or empty, the part keeps its previous assembly behavior. The link subscribes/unsubscribes safely and synchronizes current progress when enabled.
+
 ## Phase 1 verification still required
 
 - Compile in the project's exact URP package version.
