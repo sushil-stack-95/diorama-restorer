@@ -499,6 +499,7 @@ namespace DioramaRestorer.Editor
             AddScooterSilhouettePass(root.transform, chrome, darkMetal, rubber);
             AddScooterDecalsAndWear(root.transform, paint, chrome, darkMetal);
             AddMechanicalFinishing(root.transform, chrome, rubber, darkMetal);
+            AddEngineAndChassisFinishing(root.transform, chrome, darkMetal, rubber);
 
             var stand = CreatePart(root.transform, "Centre Stand", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.20f, 0.22f), new Vector3(0.025f, 0.27f, 0.025f),
@@ -975,6 +976,89 @@ namespace DioramaRestorer.Editor
                 CreateRodBetween(root, "Rear Tyre Valve Stem " + side,
                     new Vector3(side * 0.105f, 0.41f, 0.72f),
                     new Vector3(side * 0.145f, 0.45f, 0.72f), 0.008f, brass);
+            }
+        }
+
+
+        private static void AddEngineAndChassisFinishing(Transform root, Material chrome,
+            Material darkMetal, Material rubber)
+        {
+            // Secondary inspection plate on the visible engine-casing face.
+            // The existing casing centre is x=0.269; these shallow fittings sit just proud.
+            CreatePart(root, "Engine Secondary Inspection Plate", PrimitiveType.Cylinder,
+                new Vector3(0.286f, 0.425f, 0.72f), new Vector3(0.068f, 0.012f, 0.068f),
+                Quaternion.Euler(0f, 0f, 90f), chrome);
+            CreatePart(root, "Engine Inspection Plate Centre", PrimitiveType.Cylinder,
+                new Vector3(0.299f, 0.425f, 0.72f), new Vector3(0.026f, 0.008f, 0.026f),
+                Quaternion.Euler(0f, 0f, 90f), darkMetal);
+            for (int i = 0; i < 4; i++)
+            {
+                float angle = i * Mathf.PI * 0.5f + Mathf.PI * 0.25f;
+                CreatePart(root, "Engine Inspection Plate Screw " + i, PrimitiveType.Sphere,
+                    new Vector3(0.301f, 0.425f + Mathf.Cos(angle) * 0.052f,
+                        0.72f + Mathf.Sin(angle) * 0.052f),
+                    new Vector3(0.007f, 0.007f, 0.007f), Quaternion.identity, chrome);
+            }
+
+            // Reinforce the two existing silencer clamp positions with backing saddles
+            // and paired fastener heads; all parts remain individually editable.
+            for (int clamp = 0; clamp < 2; clamp++)
+            {
+                float z = clamp == 0 ? 0.63f : 0.91f;
+                CreatePart(root, "Exhaust Clamp Backing Saddle " + clamp, PrimitiveType.Cube,
+                    new Vector3(0.333f, 0.36f, z), new Vector3(0.018f, 0.052f, 0.105f),
+                    Quaternion.identity, darkMetal);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    CreatePart(root, "Exhaust Clamp Bolt " + clamp + " " + side,
+                        PrimitiveType.Sphere,
+                        new Vector3(0.353f, 0.36f + side * 0.034f, z),
+                        new Vector3(0.009f, 0.009f, 0.009f),
+                        Quaternion.identity, chrome);
+                }
+            }
+
+            // Upper and lower shock-eye collars make the rear damper mounts legible.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 upper = new Vector3(side * 0.31f, 0.99f, 0.50f);
+                Vector3 lower = new Vector3(side * 0.31f, 0.48f, 0.72f);
+                CreatePart(root, "Rear Shock Upper Mount Collar " + side, PrimitiveType.Cylinder,
+                    upper, new Vector3(0.047f, 0.018f, 0.047f),
+                    Quaternion.Euler(90f, 0f, 0f), darkMetal);
+                CreatePart(root, "Rear Shock Lower Mount Collar " + side, PrimitiveType.Cylinder,
+                    lower, new Vector3(0.043f, 0.016f, 0.043f),
+                    Quaternion.Euler(90f, 0f, 0f), darkMetal);
+                CreatePart(root, "Rear Shock Upper Retaining Bolt " + side, PrimitiveType.Sphere,
+                    upper + new Vector3(side * 0.034f, 0f, 0f),
+                    new Vector3(0.012f, 0.012f, 0.012f), Quaternion.identity, chrome);
+                CreatePart(root, "Rear Shock Lower Retaining Bolt " + side, PrimitiveType.Sphere,
+                    lower + new Vector3(side * 0.031f, 0f, 0f),
+                    new Vector3(0.011f, 0.011f, 0.011f), Quaternion.identity, chrome);
+            }
+
+            // Small hub bearing caps and perimeter nuts finish both wheel faces.
+            foreach (string wheel in new[] { "Front", "Rear" })
+            {
+                float z = wheel == "Front" ? -0.83f : 0.72f;
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    CreatePart(root, wheel + " Hub Bearing Cap " + side, PrimitiveType.Cylinder,
+                        new Vector3(side * 0.164f, 0.41f, z),
+                        new Vector3(0.038f, 0.018f, 0.038f),
+                        Quaternion.Euler(0f, 0f, 90f), darkMetal);
+                    for (int nut = 0; nut < 5; nut++)
+                    {
+                        float angle = nut * Mathf.PI * 2f / 5f;
+                        CreatePart(root, wheel + " Hub Retainer Nut " + side + " " + nut,
+                            PrimitiveType.Sphere,
+                            new Vector3(side * 0.179f,
+                                0.41f + Mathf.Cos(angle) * 0.075f,
+                                z + Mathf.Sin(angle) * 0.075f),
+                            new Vector3(0.009f, 0.009f, 0.009f),
+                            Quaternion.identity, chrome);
+                    }
+                }
             }
         }
 
