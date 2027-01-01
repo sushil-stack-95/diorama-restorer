@@ -122,3 +122,10 @@ These are independent generated objects for easier inspection and editing. Their
 ## Headlamp retaining detail
 
 The headlamp now has a separate retaining bezel and two small bezel fasteners around the lens area. These parts are separate generated objects so their depth and alignment can be adjusted independently. Inspect the bezel-to-lens overlap and screw placement in Unity; the current source-level geometry has not yet been rendered or visually approved.
+
+
+## Engine, exhaust, suspension and hub finishing
+
+The latest scooter detailing pass adds a secondary engine inspection plate with four screws, backing saddles and paired fasteners at the existing exhaust clamp locations, retaining collars and bolts at the rear shock eyes, plus bearing caps and five small retainer heads on each wheel face. These fittings reuse the current blockout coordinates and materials and remain separate editable objects.
+
+The details are visual hardware approximations, not validated mechanical assemblies. In Unity, check that the inspection plate remains visible above the existing casing, exhaust saddle fasteners do not intersect the silencer, shock collars align with the damper eyes, and hub nuts remain clear of spokes and brake rotors. Unity compilation and rendered-scene QA have not yet been performed.
