@@ -48,7 +48,7 @@ namespace DioramaRestorer.Diorama
             if (Mouse.current != null && Mouse.current.leftButton.isPressed)
             {
                 Vector2 position = Mouse.current.position.ReadValue();
-                if (!IsPointerOverUi(-1))
+                if (!IsPointerOverUi(-1, position))
                     PaintAt(position);
             }
 
@@ -58,8 +58,9 @@ namespace DioramaRestorer.Diorama
                 if (touch.press.isPressed)
                 {
                     int pointerId = touch.touchId.ReadValue();
-                    if (!IsPointerOverUi(pointerId))
-                        PaintAt(touch.position.ReadValue());
+                    Vector2 position = touch.position.ReadValue();
+                    if (!IsPointerOverUi(pointerId, position))
+                        PaintAt(position);
                 }
             }
         }
@@ -77,9 +78,13 @@ namespace DioramaRestorer.Diorama
                 selectedTool = Tools[3];
         }
 
-        private bool IsPointerOverUi(int pointerId)
+        private bool IsPointerOverUi(int pointerId, Vector2 screenPosition)
         {
-            return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(pointerId);
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(pointerId))
+                return true;
+
+            Vector2 guiPosition = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
+            return showRuntimeToolbar && new Rect(16f, 16f, 430f, 104f).Contains(guiPosition);
         }
 
         private void PaintAt(Vector2 screenPosition)
@@ -95,7 +100,8 @@ namespace DioramaRestorer.Diorama
             var painter = hit.collider.GetComponent<MaskPainter>();
             if (painter == null) return;
 
-            bool boost = Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
+            bool boost = Keyboard.current != null
+                && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed);
             painter.PaintUV(hit.textureCoord, selectedTool, brushStrength, boost);
             _lastHitPart = bootstrap.name;
             _paintedFrames++;
