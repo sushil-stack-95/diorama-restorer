@@ -119,6 +119,7 @@ namespace DioramaRestorer.Editor
             Apply(bench, benchWood);
 
             CreateWorkshopSetDressing();
+            CreateWorkshopDepthDetails();
         }
 
         private static void CreateWorkshopSetDressing()
@@ -184,6 +185,24 @@ namespace DioramaRestorer.Editor
             }
         }
 
+        private static void CreateWorkshopDepthDetails()
+        {
+            var trim = MakeMaterial("Workshop Wall Base Trim", new Color(0.10f, 0.12f, 0.14f), 0.42f, 0.48f);
+            var column = MakeMaterial("Workshop Structural Column", new Color(0.085f, 0.10f, 0.12f), 0.22f, 0.38f);
+
+            // A low wall skirting strip and narrow pilasters add scale and depth
+            // without intruding into the scooter's central presentation area.
+            CreatePart(null, "Workshop Back Wall Skirting", PrimitiveType.Cube,
+                new Vector3(0f, 0.10f, 3.48f), new Vector3(7.85f, 0.20f, 0.10f),
+                Quaternion.identity, trim);
+            CreatePart(null, "Workshop Left Wall Pilaster", PrimitiveType.Cube,
+                new Vector3(-3.78f, 1.80f, 3.48f), new Vector3(0.18f, 3.55f, 0.18f),
+                Quaternion.identity, column);
+            CreatePart(null, "Workshop Right Wall Pilaster", PrimitiveType.Cube,
+                new Vector3(3.78f, 1.80f, 3.48f), new Vector3(0.18f, 3.55f, 0.18f),
+                Quaternion.identity, column);
+        }
+
         private static void CreateScooter()
         {
             var root = new GameObject("Vintage Scooter - Procedural Blockout");
@@ -196,8 +215,8 @@ namespace DioramaRestorer.Editor
             lamp.SetColor("_EmissionColor", new Color(0.12f, 0.18f, 0.22f));
 
             // Rounded torus tyres provide a believable sidewall and tread silhouette.
-            CreateTorusTyre(root.transform, "Rear Tyre - Rounded Tread", new Vector3(0f, 0.43f, 0.72f), 0.335f, 0.095f, rubber);
-            CreateTorusTyre(root.transform, "Front Tyre - Rounded Tread", new Vector3(0f, 0.43f, -0.83f), 0.335f, 0.095f, rubber);
+            CreateTorusTyre(root.transform, "Rear Tyre - Rounded Tread", new Vector3(0f, 0.41f, 0.72f), 0.335f, 0.095f, rubber);
+            CreateTorusTyre(root.transform, "Front Tyre - Rounded Tread", new Vector3(0f, 0.41f, -0.83f), 0.335f, 0.095f, rubber);
             CreatePart(root.transform, "Rear Hub", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.43f, 0.72f), new Vector3(0.185f, 0.20f, 0.20f),
                 Quaternion.Euler(0f, 0f, 90f), chrome);
