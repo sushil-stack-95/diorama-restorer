@@ -165,6 +165,7 @@ namespace DioramaRestorer.Editor
             amber.SetColor("_EmissionColor", new Color(0.28f, 0.055f, 0.005f));
             AddScooterDetails(root.transform, chrome, paint, rubber, amber, darkMetal);
             AddScooterFineDetails(root.transform, chrome, paint, rubber, darkMetal, leather);
+            AddScooterSilhouettePass(root.transform, chrome, darkMetal, rubber);
 
             var stand = CreatePart(root.transform, "Centre Stand", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.20f, 0.22f), new Vector3(0.025f, 0.27f, 0.025f),
@@ -457,6 +458,44 @@ namespace DioramaRestorer.Editor
             CreateRodBetween(root, "Rear Grab Rail Crossbar",
                 new Vector3(-0.29f, 1.20f, 1.02f), new Vector3(0.29f, 1.20f, 1.02f),
                 0.018f, chrome);
+        }
+
+        private static void AddScooterSilhouettePass(Transform root, Material chrome,
+            Material darkMetal, Material rubber)
+        {
+            // A restrained lower body beltline makes the leg shield and rear cowl
+            // read as connected pressed-metal panels instead of separate primitives.
+            CreateRodBetween(root, "Lower Body Chrome Beltline Left",
+                new Vector3(-0.245f, 0.69f, -0.39f), new Vector3(-0.43f, 0.70f, 0.40f),
+                0.012f, chrome);
+            CreateRodBetween(root, "Lower Body Chrome Beltline Right",
+                new Vector3(0.245f, 0.69f, -0.39f), new Vector3(0.43f, 0.70f, 0.40f),
+                0.012f, chrome);
+
+            // Subtle side access-panel seam and cooling slots on the rear cowl.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float x = side * 0.455f;
+                CreateRodBetween(root, "Rear Cowl Access Panel Seam " + side,
+                    new Vector3(x, 0.73f, 0.48f), new Vector3(x, 0.73f, 0.84f),
+                    0.006f, darkMetal);
+                for (int slot = 0; slot < 3; slot++)
+                {
+                    float z = 0.55f + slot * 0.095f;
+                    CreateRodBetween(root, "Rear Cowl Cooling Slot " + side + " " + slot,
+                        new Vector3(x + side * 0.004f, 0.86f, z),
+                        new Vector3(x + side * 0.004f, 0.88f, z + 0.045f),
+                        0.008f, darkMetal);
+                }
+            }
+
+            // Raised rubber edge strips give the footboard a defined silhouette.
+            CreateRodBetween(root, "Footboard Edge Bead Left",
+                new Vector3(-0.255f, 0.83f, -0.48f), new Vector3(-0.255f, 0.83f, 0.36f),
+                0.009f, rubber);
+            CreateRodBetween(root, "Footboard Edge Bead Right",
+                new Vector3(0.255f, 0.83f, -0.48f), new Vector3(0.255f, 0.83f, 0.36f),
+                0.009f, rubber);
         }
 
         private static void CreateEllipsoidPart(Transform parent, string name, Vector3 position,
