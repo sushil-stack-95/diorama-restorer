@@ -1279,13 +1279,14 @@ namespace DioramaRestorer.Editor
                     ? new Vector3(0f, 0.41f, -0.83f)
                     : new Vector3(0f, 0.41f, 0.72f);
                 float radius = wheel == "Front" ? 0.548f : 0.588f;
+                float halfWidth = wheel == "Front" ? 0.272f : 0.258f;
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    Vector3 previous = new Vector3(side * 0.272f, centre.y + radius, centre.z);
+                    Vector3 previous = new Vector3(side * halfWidth, centre.y + radius, centre.z);
                     for (int segment = 1; segment <= 18; segment++)
                     {
                         float angle = Mathf.Lerp(-68f, 68f, segment / 18f) * Mathf.Deg2Rad;
-                        Vector3 next = new Vector3(side * 0.272f,
+                        Vector3 next = new Vector3(side * halfWidth,
                             centre.y + Mathf.Cos(angle) * radius,
                             centre.z + Mathf.Sin(angle) * radius);
                         CreateRodBetween(root, wheel + " Mudguard Rolled Edge " + side + " " + segment,
@@ -1313,13 +1314,13 @@ namespace DioramaRestorer.Editor
             // upholstery edge without changing the seat's sculpted silhouette.
             for (int side = -1; side <= 1; side += 2)
             {
-                Vector3 previous = new Vector3(side * 0.245f, 1.465f, 0.08f);
+                Vector3 previous = new Vector3(side * 0.22f, 1.49f, 0.10f);
                 for (int stitch = 1; stitch <= 12; stitch++)
                 {
                     float t = stitch / 12f;
-                    Vector3 next = new Vector3(side * (0.245f - 0.012f * t),
-                        1.465f + 0.018f * Mathf.Sin(t * Mathf.PI),
-                        Mathf.Lerp(0.08f, 0.78f, t));
+                    Vector3 next = new Vector3(side * (0.22f - 0.015f * t),
+                        1.49f + 0.012f * Mathf.Sin(t * Mathf.PI),
+                        Mathf.Lerp(0.10f, 0.74f, t));
                     CreateRodBetween(root, "Saddle Side Piping " + side + " " + stitch,
                         previous, next, 0.0035f, leather);
                     if (stitch % 2 == 0)
