@@ -66,3 +66,11 @@ The rear engine cowl has been upgraded from a single ellipsoid to a longitudinal
 New narrow upper shoulder beads and lower return lines follow sampled points from the same cowl profile, with a small tail closing seam and paired fasteners to clarify the panel boundary. These details are separate editable objects rather than baked decoration.
 
 This is still procedural geometry: inspect normals, the saddle-to-cowl transition, rear wheel clearance, trim intersections and the final camera silhouette in Unity. Unity Editor compilation and rendered-scene QA have not yet been performed.
+
+## Integrated scooter footboard and shield transition
+
+The lower chassis block has been replaced with a closed, longitudinally segmented formed-deck mesh. Its bevelled eight-point cross-section, subtly tapered ends and shallow crowned upper surface give the footboard a more pressed-metal profile while keeping the deck as a single editable mesh asset.
+
+Short chrome transition beads now bridge the lower front shield into the deck shoulders, with small dark press seams to define the junction. Existing rubber grip strips and footboard edge beads remain separate detailing layers.
+
+Unity validation is still required: check mesh winding and shading, footboard contact with the shield, grip-strip offsets, ground clearance and camera-angle intersections. This is procedural geometry and has not yet been compiled or rendered in the Unity Editor.
