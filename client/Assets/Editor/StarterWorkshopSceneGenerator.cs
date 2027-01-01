@@ -665,6 +665,22 @@ namespace DioramaRestorer.Editor
             Vector3 left = cablePoint + new Vector3(-0.026f, 0.008f, 0.012f);
             Vector3 right = cablePoint + new Vector3(0.026f, 0.008f, 0.012f);
             CreateRodBetween(parent, name + " Clip Bridge", left, right, 0.006f, darkMetal);
+
+            // Two low-profile mounting feet make the clip read as a bolted bracket,
+            // rather than a bridge floating beside the cable. Small brass heads sit
+            // at the ends of the bridge and remain separate editable scene objects.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 foot = cablePoint + new Vector3(side * 0.026f, 0.001f, 0.010f);
+                CreatePart(parent, name + " Mounting Foot " + side, PrimitiveType.Cube,
+                    foot, new Vector3(0.014f, 0.006f, 0.018f),
+                    Quaternion.identity, darkMetal);
+                CreatePart(parent, name + " Mounting Bolt " + side, PrimitiveType.Sphere,
+                    foot + new Vector3(0f, 0.005f, 0f),
+                    new Vector3(0.007f, 0.005f, 0.007f),
+                    Quaternion.identity, brass);
+            }
+
             CreatePart(parent, name + " Retainer Screw", PrimitiveType.Sphere,
                 cablePoint + new Vector3(0f, 0.012f, 0.014f),
                 new Vector3(0.012f, 0.012f, 0.008f), Quaternion.identity, brass);
