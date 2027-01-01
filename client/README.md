@@ -43,7 +43,7 @@ This repository currently documents scene setup but does not include the actual 
 
 ## Runtime material profiles
 
-`DioramaMaterialBinder` applies reusable material presets through `MaterialPropertyBlock`, avoiding per-renderer material instantiation. Add it to a scooter part or material-family parent, assign its target renderers, choose a preset (PaintedMetal, Chrome, Rubber, Leather, Glass, Wood or Stone), and optionally assign detail maps. Use separate binders for different material families; the component applies safe mobile-oriented defaults and only enables the metallic/AO maps when textures are assigned. Custom values can be enabled for art-directed overrides.
+`DioramaMaterialBinder` applies reusable material presets through `MaterialPropertyBlock`, avoiding per-renderer material instantiation. Add it to a scooter part or material-family parent, assign its target renderers, choose a preset (PaintedMetal, Chrome, Rubber, Leather, Glass, Wood or Stone), and optionally assign detail maps. The emission map can be tinted with the binder's HDR emission color. Use separate binders for different material families; the component applies safe mobile-oriented defaults and only enables the metallic/AO maps when textures are assigned. Custom values can be enabled for art-directed overrides.
 
 Suggested Vintage Scooter mapping: chassis and cowling → PaintedMetal; headlight housing and trim → Chrome; tyres → Rubber; saddle → Leather; mirror lens → Glass.
 
@@ -64,7 +64,7 @@ To enable the gate in a scene:
 3. Ensure `PartManifest.stages` contains stage keys used by the painter: `dust`, `rust`, `polish` and/or `paint`.
 4. Set `cleanThreshold` to the required completion ratio (for example, `0.9` means 90% stage completion).
 
-If `stages` is null or empty, the part keeps its previous assembly behavior. The link subscribes/unsubscribes safely and synchronizes current progress when enabled.
+If `stages` is null or empty, the part keeps its previous assembly behavior. The link subscribes/unsubscribes safely and synchronizes current progress when enabled. Each successful brush stroke now recalculates and emits progress for its affected stage, so the assembly gate receives live updates rather than relying on an external polling call.
 
 ## Phase 1 verification still required
 
