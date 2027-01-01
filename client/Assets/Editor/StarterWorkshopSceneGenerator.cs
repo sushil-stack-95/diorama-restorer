@@ -255,8 +255,15 @@ namespace DioramaRestorer.Editor
             CreatePart(root.transform, "Handlebar", PrimitiveType.Cylinder,
                 new Vector3(0f, 1.88f, -0.52f), new Vector3(0.035f, 0.48f, 0.035f),
                 Quaternion.Euler(0f, 0f, 90f), chrome);
+            // Raise the saddle clear of the formed cowl and support it on visible rails.
+            CreateRodBetween(root.transform, "Saddle Support Rail Left",
+                new Vector3(-0.205f, 1.245f, 0.12f), new Vector3(-0.205f, 1.335f, 0.78f),
+                0.014f, darkMetal);
+            CreateRodBetween(root.transform, "Saddle Support Rail Right",
+                new Vector3(0.205f, 1.245f, 0.12f), new Vector3(0.205f, 1.335f, 0.78f),
+                0.014f, darkMetal);
             CreateEllipsoidPart(root.transform, "Saddle - Sculpted Leather",
-                new Vector3(0f, 1.13f, 0.43f), new Vector3(0.29f, 0.13f, 0.53f), leather);
+                new Vector3(0f, 1.445f, 0.43f), new Vector3(0.29f, 0.13f, 0.53f), leather);
             CreatePart(root.transform, "Headlamp Housing", PrimitiveType.Cylinder,
                 new Vector3(0f, 1.58f, -0.72f), new Vector3(0.10f, 0.19f, 0.19f),
                 Quaternion.Euler(0f, 0f, 90f), chrome);
@@ -704,15 +711,16 @@ namespace DioramaRestorer.Editor
             AddCableRetainer(root, "Throttle Cable Guide Lower", new Vector3(0.205f, 1.22f, -0.665f), darkMetal, brass);
 
             // Fuel cap and its shallow retaining ring on the rear body shoulder.
+            // Side-mounted filler is kept visible beside the raised saddle.
             CreatePart(root, "Fuel Filler Brass Ring", PrimitiveType.Cylinder,
-                new Vector3(0.0f, 1.355f, 0.83f), new Vector3(0.085f, 0.012f, 0.085f),
-                Quaternion.identity, brass);
+                new Vector3(0.474f, 0.995f, 0.83f), new Vector3(0.085f, 0.012f, 0.085f),
+                Quaternion.Euler(0f, 0f, 90f), brass);
             CreatePart(root, "Fuel Filler Cap", PrimitiveType.Cylinder,
-                new Vector3(0.0f, 1.371f, 0.83f), new Vector3(0.061f, 0.012f, 0.061f),
-                Quaternion.identity, darkMetal);
+                new Vector3(0.490f, 0.995f, 0.83f), new Vector3(0.061f, 0.012f, 0.061f),
+                Quaternion.Euler(0f, 0f, 90f), darkMetal);
             CreatePart(root, "Fuel Cap Centre Fastener", PrimitiveType.Cylinder,
-                new Vector3(0.0f, 1.385f, 0.83f), new Vector3(0.014f, 0.008f, 0.014f),
-                Quaternion.identity, chrome);
+                new Vector3(0.506f, 0.995f, 0.83f), new Vector3(0.014f, 0.008f, 0.014f),
+                Quaternion.Euler(0f, 0f, 90f), chrome);
 
             // Side-operated kick-start lever with a rubber toe pad.
             CreateRodBetween(root, "Kick Start Pivot",
