@@ -60,6 +60,9 @@ namespace DioramaRestorer.Editor
             var rightRail = GameObject.Find("Saddle Support Rail Right");
             var scooterRoot = GameObject.Find("Vintage Scooter - Procedural Blockout");
             var mainCamera = Camera.main;
+            errors += ValidateWorkshopSceneComponents(mainCamera, floor);
+            errors += ValidateWorkshopCollider("Workshop Backdrop");
+            errors += ValidateWorkshopCollider("Restoration Bench");
             if (scooterRoot != null)
             {
                 warnings += ValidateScooterMeshQuality(scooterRoot);
@@ -110,6 +113,70 @@ namespace DioramaRestorer.Editor
                     + " error(s) and " + warnings + " warning(s).");
         }
 
+        private static int ValidateWorkshopSceneComponents(Camera mainCamera, GameObject floor)
+        {
+            int errors = 0;
+            if (mainCamera == null)
+            {
+                errors++;
+                Debug.LogError("[Diorama Restorer] Main Camera is missing or is not tagged MainCamera.");
+            }
+            else
+            {
+                if (mainCamera.GetComponent<AudioListener>() == null)
+                {
+                    errors++;
+                    Debug.LogError("[Diorama Restorer] Main Camera is missing its AudioListener.");
+                }
+                if (mainCamera.GetComponent<DioramaRestorer.Diorama.DioramaOrbitCamera>() == null)
+                {
+                    errors++;
+                    Debug.LogError("[Diorama Restorer] Main Camera is missing DioramaOrbitCamera.");
+                }
+                if (mainCamera.nearClipPlane <= 0f || mainCamera.farClipPlane <= mainCamera.nearClipPlane
+                    || mainCamera.fieldOfView <= 1f || mainCamera.fieldOfView >= 179f)
+                {
+                    errors++;
+                    Debug.LogError("[Diorama Restorer] Main Camera clipping planes or field of view are invalid.");
+                }
+            }
+            if (floor == null)
+            {
+                errors++;
+                Debug.LogError("[Diorama Restorer] Workshop Floor is missing.");
+            }
+            else
+            {
+                var floorCollider = floor.GetComponent<Collider>();
+                if (floorCollider == null || !floorCollider.enabled)
+                {
+                    errors++;
+                    Debug.LogError("[Diorama Restorer] Workshop Floor requires an enabled collider.");
+                }
+            }
+            return errors;
+        }
+
+        private static int ValidateWorkshopCollider(string objectName)
+        {
+            var go = GameObject.Find(objectName);
+            if (go == null)
+            {
+                Debug.LogError("[Diorama Restorer] Cannot validate collider; missing scene object: "
+                    + objectName + ".");
+                return 1;
+            }
+            var collider = go.GetComponent<Collider>();
+            if (collider == null || !collider.enabled)
+            {
+                Debug.LogError("[Diorama Restorer] Missing or disabled collider on " + objectName + ".");
+                return 1;
+            }
+            if (collider.isTrigger)
+                Debug.LogWarning("[Diorama Restorer] " + objectName
+                    + " collider is a trigger; confirm this is intentional for workshop physics.");
+            return 0;
+        }
         private static int ValidateWheelFenderClearance()
         {
             float tyreOuterRadius = ScooterTyreMajorRadius + ScooterTyreTubeRadius;
