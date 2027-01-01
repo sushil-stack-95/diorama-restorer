@@ -54,6 +54,7 @@ namespace DioramaRestorer.Editor
             if (scooterRoot != null)
             {
                 warnings += ValidateScooterMeshQuality(scooterRoot);
+                warnings += ValidateLightingAndReflection(scooterRoot);
                 if (mainCamera != null)
                     warnings += ValidateScooterCameraFraming(mainCamera, scooterRoot);
             }
@@ -212,6 +213,106 @@ namespace DioramaRestorer.Editor
                 + meshFilters.Length + " mesh filters, " + errors + " error(s), "
                 + warnings + " warning(s).");
             return errors + warnings;
+        }
+
+        private static int ValidateLightingAndReflection(GameObject scooterRoot)
+        {
+            int warnings = 0;
+            var lights = Object.FindObjectsOfType<Light>();
+            int directionalShadowLights = 0;
+            int realtimePointLights = 0;
+
+            for (int i = 0; i < lights.Length; i++)
+            {
+                var light = lights[i];
+                if (light.type == LightType.Directional && light.shadows != LightShadows.None)
+                    directionalShadowLights++;
+                if (light.type == LightType.Point)
+                {
+                    realtimePointLights++;
+                    if (light.shadows != LightShadows.None)
+                    {
+                        warnings++;
+                        Debug.LogWarning("[Diorama Restorer] Point light '" + light.name
+                            + "' has realtime shadows enabled; consider keeping fill/rim lights shadowless.");
+                    }
+                }
+            }
+
+            if (directionalShadowLights == 0)
+            {
+                warnings++;
+                Debug.LogWarning("[Diorama Restorer] No directional shadow-casting key light was found.");
+            }
+            else if (directionalShadowLights > 1)
+            {
+                warnings++;
+                Debug.LogWarning("[Diorama Restorer] Found " + directionalShadowLights
+                    + " directional shadow-casting lights; check for redundant shadow maps.");
+            }
+
+            var probes = Object.FindObjectsOfType<ReflectionProbe>();
+            ReflectionProbe workshopProbe = null;
+            for (int i = 0; i < probes.Length; i++)
+            {
+                if (probes[i].name == "Workshop Reflection Probe")
+                {
+                    workshopProbe = probes[i];
+                    break;
+                }
+            }
+
+            if (workshopProbe == null)
+            {
+                warnings++;
+                Debug.LogWarning("[Diorama Restorer] Workshop reflection probe is missing.");
+            }
+            else
+            {
+                if (workshopProbe.mode != ReflectionProbeMode.Realtime)
+                {
+                    warnings++;
+                    Debug.LogWarning("[Diorama Restorer] Workshop reflection probe is not realtime; "
+                        + "confirm baked probe data exists before changing its mode.");
+                }
+
+                if (workshopProbe.resolution < 64)
+                {
+                    warnings++;
+                    Debug.LogWarning("[Diorama Restorer] Reflection probe resolution is below 64.");
+                }
+
+                Bounds probeBounds = workshopProbe.bounds;
+                var renderers = scooterRoot.GetComponentsInChildren<Renderer>(true);
+                if (renderers.Length > 0)
+                {
+                    Bounds scooterBounds = renderers[0].bounds;
+                    for (int i = 1; i < renderers.Length; i++)
+                        scooterBounds.Encapsulate(renderers[i].bounds);
+
+                    if (!probeBounds.Contains(scooterBounds.min)
+                        || !probeBounds.Contains(scooterBounds.max))
+                    {
+                        warnings++;
+                        Debug.LogWarning("[Diorama Restorer] Scooter bounds extend beyond the "
+                            + "workshop reflection probe volume; inspect metallic reflections from "
+                            + "the main camera.");
+                    }
+                }
+            }
+
+            if (RenderSettings.ambientMode == AmbientMode.Flat)
+            {
+                warnings++;
+                Debug.LogWarning("[Diorama Restorer] Flat ambient lighting is active; "
+                    + "metal and enamel may lose useful environment fill.");
+            }
+
+            Debug.Log("[Diorama Restorer] Lighting scan: " + lights.Length + " lights, "
+                + directionalShadowLights + " directional shadow caster(s), "
+                + realtimePointLights + " point light(s), " + probes.Length
+                + " reflection probe(s), " + warnings + " warning(s).");
+            return warnings;
         }
 
         private static bool IsFinite(float value)
@@ -2060,6 +2161,12 @@ namespace DioramaRestorer.Editor
             {
                 var shader = Shader.Find("Universal Render Pipeline/Lit");
                 if (shader == null) shader = Shader.Find("Standard");
+                if (shader == null)
+                {
+                    Debug.LogError("[Diorama Restorer] Could not find a supported shader for material '"
+                        + name + "'. Check the active render pipeline and shader inclusion settings.");
+                    return null;
+                }
                 material = new Material(shader) { name = name };
                 AssetDatabase.CreateAsset(material, path);
             }
