@@ -876,12 +876,10 @@ namespace DioramaRestorer.Editor
             if (coatMask > 0f)
             {
                 material.EnableKeyword("_CLEARCOAT");
-                material.EnableKeyword("_CLEARCOATMAP");
             }
             else
             {
                 material.DisableKeyword("_CLEARCOAT");
-                material.DisableKeyword("_CLEARCOATMAP");
             }
 
             if (material.HasProperty("_SpecularHighlights"))
