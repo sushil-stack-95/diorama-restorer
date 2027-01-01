@@ -448,6 +448,33 @@ namespace DioramaRestorer.Editor
             CreateMeshPart(parent, name, mesh, material);
         }
 
+        private static void CreateHelicalSpring(Transform parent, string name,
+            Vector3 start, Vector3 end, float coilRadius, int turns, int segmentsPerTurn,
+            float wireRadius, Material material)
+        {
+            Vector3 axis = end - start;
+            float length = axis.magnitude;
+            if (length < 0.001f || turns < 1 || segmentsPerTurn < 3) return;
+
+            Vector3 direction = axis / length;
+            Vector3 reference = Mathf.Abs(Vector3.Dot(direction, Vector3.up)) > 0.92f
+                ? Vector3.right : Vector3.up;
+            Vector3 basisA = Vector3.Cross(direction, reference).normalized;
+            Vector3 basisB = Vector3.Cross(direction, basisA).normalized;
+            int segmentCount = turns * segmentsPerTurn;
+            Vector3 previous = start;
+            for (int i = 1; i <= segmentCount; i++)
+            {
+                float t = i / (float)segmentCount;
+                float angle = t * turns * Mathf.PI * 2f;
+                Vector3 radial = basisA * Mathf.Cos(angle) + basisB * Mathf.Sin(angle);
+                Vector3 point = Vector3.Lerp(start, end, t) + radial * coilRadius;
+                CreateRodBetween(parent, name + " Segment " + i,
+                    previous, point, wireRadius, material);
+                previous = point;
+            }
+        }
+
         private static void CreateRodBetween(Transform parent, string name, Vector3 start,
             Vector3 end, float radius, Material material)
         {
@@ -468,8 +495,13 @@ namespace DioramaRestorer.Editor
                 var bottom = new Vector3(side * 0.31f, 0.48f, 0.72f);
                 CreateRodBetween(root, "Rear Suspension Damper " + side, bottom, top, 0.035f, chrome);
                 CreateRodBetween(root, "Rear Suspension Spring Core " + side, bottom, top, 0.012f, rubber);
+                CreateHelicalSpring(root, "Rear Suspension Coil Spring " + side,
+                    bottom + (top - bottom) * 0.12f, top - (top - bottom) * 0.12f,
+                    0.052f, 7, 8, 0.008f, darkHardware);
                 CreatePart(root, "Rear Shock Upper Mount " + side, PrimitiveType.Sphere,
                     top, new Vector3(0.065f, 0.065f, 0.065f), Quaternion.identity, darkHardware);
+                CreatePart(root, "Rear Shock Lower Mount " + side, PrimitiveType.Sphere,
+                    bottom, new Vector3(0.055f, 0.055f, 0.055f), Quaternion.identity, darkHardware);
             }
 
             // Front fork gaiters and restrained chrome body rails.
