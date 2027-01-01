@@ -82,3 +82,11 @@ A separate formed rear mudguard now follows the rear tyre crown with a clearance
 The mudguard generator now builds separate outer and inner skins with closed lateral returns and end caps, so the rear and front fenders are thin formed shells rather than single zero-thickness surfaces. Rear mudguard stays, mounting bosses and lower engine/frame transition details further connect the wheel, casing and exhaust region.
 
 These are editable presentation meshes and fittings, not a mechanically accurate engine or suspension simulation. Inspect rear-wheel clearance, casing-to-spoke overlap, stay placement, exhaust clamp alignment, mesh normals and visibility from both side and three-quarter camera angles in Unity. Unity compilation and rendered-scene QA remain pending.
+
+## Saddle mounting and rear-body proportion refinement
+
+The saddle has been lifted above the formed rear cowl and now sits on a pair of visible dark-metal support rails. This removes the earlier deep overlap between the leather seat and the cowl volume and gives the seat-to-body junction a clearer mechanical read.
+
+The fuel filler assembly has been moved from the top centreline beneath the saddle to the visible outer side of the rear cowl, with its ring, cap and centre fastener reoriented to face outward. This keeps the filler detail readable after the saddle height correction.
+
+These are proportion and detail-placement refinements based on the generator's current coordinate layout. The final seat clearance, rail attachment points, filler visibility and side-panel intersection still need Unity camera-angle inspection; Unity compilation and rendered-scene QA remain pending.
