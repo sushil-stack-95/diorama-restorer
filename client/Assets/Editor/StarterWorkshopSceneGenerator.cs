@@ -49,6 +49,10 @@ namespace DioramaRestorer.Editor
             var saddle = GameObject.Find("Saddle - Sculpted Leather");
             var leftRail = GameObject.Find("Saddle Support Rail Left");
             var rightRail = GameObject.Find("Saddle Support Rail Right");
+            var scooterRoot = GameObject.Find("Vintage Scooter - Procedural Blockout");
+            var mainCamera = Camera.main;
+            if (mainCamera != null && scooterRoot != null)
+                warnings += ValidateScooterCameraFraming(mainCamera, scooterRoot);
 
             if (floor != null && frontTyre != null)
                 warnings += ValidateTyreGrounding("Front", floor, frontTyre);
@@ -110,6 +114,31 @@ namespace DioramaRestorer.Editor
                 Debug.LogError("[Diorama Restorer] Missing renderer: " + objectName);
                 return 1;
             }
+            return 0;
+        }
+
+        private static int ValidateScooterCameraFraming(Camera camera, GameObject scooterRoot)
+        {
+            var renderers = scooterRoot.GetComponentsInChildren<Renderer>(true);
+            if (renderers == null || renderers.Length == 0)
+            {
+                Debug.LogWarning("[Diorama Restorer] Scooter has no renderers to frame.");
+                return 1;
+            }
+
+            Bounds scooterBounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+                scooterBounds.Encapsulate(renderers[i].bounds);
+
+            Plane[] frustumPlanes = GeometryUtility.CalculateFrustumPlanes(camera);
+            if (!GeometryUtility.TestPlanesAABB(frustumPlanes, scooterBounds))
+            {
+                Debug.LogWarning("[Diorama Restorer] Combined scooter bounds extend outside "
+                    + "the Main Camera frustum. Review the initial orbit distance and framing.");
+                return 1;
+            }
+
+            Debug.Log("[Diorama Restorer] Combined scooter bounds fit inside the Main Camera frustum.");
             return 0;
         }
 
