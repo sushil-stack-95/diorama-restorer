@@ -847,7 +847,10 @@ namespace DioramaRestorer.Editor
             float noiseScale = isRubber ? 0.19f : isLeather ? 0.12f :
                 isWood ? 0.055f : isConcrete ? 0.085f : 0.16f;
             const int textureSize = 128;
-            int seed = Mathf.Abs(materialName.GetHashCode()) % 997;
+            // Use a stable name hash so regenerated texture assets keep the same pattern.
+            int seed = 17;
+            for (int i = 0; i < materialName.Length; i++)
+                seed = (seed * 31 + materialName[i]) % 997;
 
             if (!System.IO.File.Exists(basePath) || !System.IO.File.Exists(normalPath))
             {
