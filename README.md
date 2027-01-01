@@ -93,6 +93,6 @@ These are proportion and detail-placement refinements based on the generator's c
 
 ## Starter workshop structural validation
 
-After generating the starter scene, run **Diorama Restorer → Validate Starter Workshop Scene** from the Unity Editor. The validator opens the generated workshop scene and checks that the primary wheel, body, saddle and headlamp renderers exist, confirms the main camera object is present, reports front/rear tyre-to-floor contact gaps, and checks the vertical bounds clearance between the saddle and rear cowl.
+After generating the starter scene, run **Diorama Restorer → Validate Starter Workshop Scene** from the Unity Editor. The validator opens the generated workshop scene and checks that the primary wheel, body, saddle, both saddle support rails and headlamp renderers exist, confirms the main camera object is present, reports front/rear tyre-to-floor contact gaps, checks the full 3D bounds separation between the saddle and rear cowl, and verifies that both support rails reach the saddle mounting bounds.
 
-This is a structural/bounds sanity check, not a substitute for rendered visual inspection. Material appearance, mesh normals, occlusion from the intended camera, reflections, shadows and actual play-mode behaviour still require opening the scene in Unity and inspecting it.
+This is a structural/bounds sanity check, not a substitute for rendered visual inspection. Material appearance, mesh normals, occlusion from the intended camera, reflections, shadows and actual play-mode behaviour still require opening the scene in Unity and inspecting it. The validator itself must be run in the Unity Editor; source-level checks alone do not establish that the scene compiles or passes these runtime bounds checks.
