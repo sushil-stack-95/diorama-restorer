@@ -3,6 +3,7 @@ Shader "DioramaRestorer/UnifiedRestorationURP"
     Properties
     {
         _BaseMap ("Clean Base Color", 2D) = "white" {}
+        _BaseColor ("Base Color Tint", Color) = (1, 1, 1, 1)
         [Normal] _BumpMap ("Surface Normal", 2D) = "bump" {}
         _BumpScale ("Normal Strength", Range(0, 2)) = 1
         _MetallicGlossMap ("Metallic (R) / Smoothness (A)", 2D) = "white" {}
@@ -78,6 +79,7 @@ Shader "DioramaRestorer/UnifiedRestorationURP"
                 float4 _MaskMap_ST;
                 float4 _OcclusionMap_ST;
                 float4 _EmissionMap_ST;
+                half4 _BaseColor;
                 half4 _PrimerColor;
                 half4 _DustColor;
                 half4 _RustColor;
@@ -121,7 +123,7 @@ Shader "DioramaRestorer/UnifiedRestorationURP"
                 half polish = lerp(mask.b, _InitialMask.b, showBefore);
                 half paint = lerp(mask.a, _InitialMask.a, showBefore);
 
-                half3 cleanAlbedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv).rgb;
+                half3 cleanAlbedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv).rgb * _BaseColor.rgb;
                 half3 paintedAlbedo = lerp(_PrimerColor.rgb, cleanAlbedo, paint);
                 half3 withRust = lerp(paintedAlbedo, _RustColor.rgb, saturate(rust * 1.1));
                 half3 finalAlbedo = lerp(withRust, _DustColor.rgb, saturate(dust * 0.95));
