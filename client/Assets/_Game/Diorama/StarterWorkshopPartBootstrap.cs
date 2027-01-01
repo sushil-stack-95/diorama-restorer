@@ -9,6 +9,7 @@ namespace DioramaRestorer.Diorama
     [DisallowMultipleComponent]
     public sealed class StarterWorkshopPartBootstrap : MonoBehaviour
     {
+        [SerializeField] private Material brushBlitMaterial;
         [SerializeField] private string partId;
         [SerializeField] private string displayName;
         [SerializeField] private string[] stages = { "dust", "rust", "polish", "paint" };
@@ -21,9 +22,10 @@ namespace DioramaRestorer.Diorama
         private MaskPainter _maskPainter;
         private PartController _partController;
 
-        public void Configure(string id, string label, string[] restorationStages,
+        public void Configure(Material brushMaterial, string id, string label, string[] restorationStages,
             float dust, float rust, float polish, float paint, float threshold)
         {
+            brushBlitMaterial = brushMaterial;
             partId = id;
             displayName = label;
             stages = restorationStages ?? new string[0];
@@ -63,6 +65,7 @@ namespace DioramaRestorer.Diorama
                 paint = initialPaint
             };
 
+            _maskPainter.ConfigureBrushMaterial(brushBlitMaterial);
             _maskPainter.Initialize(initialLevels, targetRenderer);
 
             var manifest = new PartManifest
