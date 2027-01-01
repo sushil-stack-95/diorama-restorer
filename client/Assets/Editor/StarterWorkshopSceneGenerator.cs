@@ -164,6 +164,7 @@ namespace DioramaRestorer.Editor
             amber.EnableKeyword("_EMISSION");
             amber.SetColor("_EmissionColor", new Color(0.28f, 0.055f, 0.005f));
             AddScooterDetails(root.transform, chrome, paint, rubber, amber, darkMetal);
+            AddScooterFineDetails(root.transform, chrome, paint, rubber, darkMetal, leather);
 
             var stand = CreatePart(root.transform, "Centre Stand", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.20f, 0.22f), new Vector3(0.025f, 0.27f, 0.025f),
@@ -372,6 +373,90 @@ namespace DioramaRestorer.Editor
             CreatePart(root, "Rear Tail Lamp", PrimitiveType.Sphere,
                 new Vector3(0f, 1.12f, 1.12f), new Vector3(0.11f, 0.07f, 0.055f),
                 Quaternion.identity, amber);
+        }
+
+
+        private static void AddScooterFineDetails(Transform root, Material chrome,
+            Material paint, Material rubber, Material darkMetal, Material leather)
+        {
+            // Pressed-panel seam accents follow the front shield's outer edges.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreateRodBetween(root, "Front Shield Edge Bead " + side,
+                    new Vector3(side * 0.19f, 0.76f, -0.625f),
+                    new Vector3(side * 0.225f, 1.32f, -0.625f), 0.008f, chrome);
+                CreateRodBetween(root, "Rear Cowl Panel Seam " + side,
+                    new Vector3(side * 0.37f, 0.88f, 0.34f),
+                    new Vector3(side * 0.37f, 0.88f, 0.91f), 0.006f, darkMetal);
+            }
+
+            // Small fasteners around the shield, cowl and mudguard.
+            Vector3[] boltPositions =
+            {
+                new Vector3(-0.17f, 0.83f, -0.635f), new Vector3(0.17f, 0.83f, -0.635f),
+                new Vector3(-0.18f, 1.28f, -0.635f), new Vector3(0.18f, 1.28f, -0.635f),
+                new Vector3(-0.39f, 0.72f, 0.50f), new Vector3(0.39f, 0.72f, 0.50f),
+                new Vector3(-0.38f, 0.96f, 0.80f), new Vector3(0.38f, 0.96f, 0.80f)
+            };
+            for (int i = 0; i < boltPositions.Length; i++)
+            {
+                CreatePart(root, "Body Panel Hex Fastener " + i, PrimitiveType.Cylinder,
+                    boltPositions[i], new Vector3(0.018f, 0.008f, 0.018f),
+                    Quaternion.Euler(90f, 0f, 0f), chrome);
+            }
+
+            // Rubberised footboard strips and heel plates.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreatePart(root, "Footboard Rubber Grip " + side, PrimitiveType.Cube,
+                    new Vector3(side * 0.145f, 0.805f, -0.05f),
+                    new Vector3(0.105f, 0.018f, 0.43f), Quaternion.identity, rubber);
+                CreatePart(root, "Footrest Heel Plate " + side, PrimitiveType.Cube,
+                    new Vector3(side * 0.265f, 0.72f, 0.20f),
+                    new Vector3(0.12f, 0.045f, 0.22f), Quaternion.identity, chrome);
+            }
+
+            // Side-mounted exhaust silencer with a dark outlet and chrome end cap.
+            CreateRodBetween(root, "Exhaust Silencer", new Vector3(0.31f, 0.36f, 0.34f),
+                new Vector3(0.31f, 0.36f, 1.04f), 0.075f, darkMetal);
+            CreateRodBetween(root, "Exhaust Chrome Heat Shield", new Vector3(0.385f, 0.39f, 0.48f),
+                new Vector3(0.385f, 0.39f, 0.88f), 0.048f, chrome);
+            CreatePart(root, "Exhaust Outlet", PrimitiveType.Cylinder,
+                new Vector3(0.31f, 0.36f, 1.055f), new Vector3(0.052f, 0.052f, 0.035f),
+                Quaternion.Euler(90f, 0f, 0f), darkMetal);
+            CreateRodBetween(root, "Exhaust Header Pipe", new Vector3(0.27f, 0.55f, 0.20f),
+                new Vector3(0.31f, 0.36f, 0.48f), 0.035f, chrome);
+
+            // Handlebar grips, control pods and brake levers.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreateRodBetween(root, "Handlebar Rubber Grip " + side,
+                    new Vector3(side * 0.25f, 1.88f, -0.52f),
+                    new Vector3(side * 0.46f, 1.88f, -0.52f), 0.045f, rubber);
+                CreatePart(root, "Handlebar Control Pod " + side, PrimitiveType.Cube,
+                    new Vector3(side * 0.22f, 1.91f, -0.52f),
+                    new Vector3(0.075f, 0.07f, 0.11f), Quaternion.identity, darkMetal);
+                CreateRodBetween(root, "Brake Lever " + side,
+                    new Vector3(side * 0.18f, 1.91f, -0.55f),
+                    new Vector3(side * 0.34f, 1.82f, -0.62f), 0.012f, chrome);
+            }
+
+            // Seat piping and rear grab rail.
+            CreateRodBetween(root, "Saddle Side Piping Left",
+                new Vector3(-0.24f, 1.17f, 0.05f), new Vector3(-0.24f, 1.17f, 0.78f),
+                0.009f, leather);
+            CreateRodBetween(root, "Saddle Side Piping Right",
+                new Vector3(0.24f, 1.17f, 0.05f), new Vector3(0.24f, 1.17f, 0.78f),
+                0.009f, leather);
+            CreateRodBetween(root, "Rear Grab Rail Left",
+                new Vector3(-0.29f, 1.13f, 0.62f), new Vector3(-0.29f, 1.20f, 1.02f),
+                0.018f, chrome);
+            CreateRodBetween(root, "Rear Grab Rail Right",
+                new Vector3(0.29f, 1.13f, 0.62f), new Vector3(0.29f, 1.20f, 1.02f),
+                0.018f, chrome);
+            CreateRodBetween(root, "Rear Grab Rail Crossbar",
+                new Vector3(-0.29f, 1.20f, 1.02f), new Vector3(0.29f, 1.20f, 1.02f),
+                0.018f, chrome);
         }
 
         private static void CreateEllipsoidPart(Transform parent, string name, Vector3 position,
