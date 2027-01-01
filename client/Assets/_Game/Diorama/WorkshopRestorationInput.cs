@@ -49,7 +49,7 @@ namespace DioramaRestorer.Diorama
             {
                 Vector2 position = Mouse.current.position.ReadValue();
                 if (!IsPointerOverUi(-1))
-                    PaintAt(position, false);
+                    PaintAt(position);
             }
 
             if (Touchscreen.current != null)
@@ -59,7 +59,7 @@ namespace DioramaRestorer.Diorama
                 {
                     int pointerId = touch.touchId.ReadValue();
                     if (!IsPointerOverUi(pointerId))
-                        PaintAt(touch.position.ReadValue(), false);
+                        PaintAt(touch.position.ReadValue());
                 }
             }
         }
@@ -82,7 +82,7 @@ namespace DioramaRestorer.Diorama
             return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(pointerId);
         }
 
-        private void PaintAt(Vector2 screenPosition, bool booster)
+        private void PaintAt(Vector2 screenPosition)
         {
             Ray ray = targetCamera.ScreenPointToRay(screenPosition);
             if (!Physics.Raycast(ray, out RaycastHit hit, raycastDistance, Physics.DefaultRaycastLayers,
