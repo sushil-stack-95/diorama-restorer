@@ -38,7 +38,7 @@ namespace DioramaRestorer.Editor
             errors += ValidateRendererExists("Rear Engine Cowl - Formed Shell");
             errors += ValidateRendererExists("Saddle - Sculpted Leather");
             errors += ValidateRendererExists("Headlamp Lens");
-            errors += ValidateRendererExists("Main Camera");
+            errors += ValidateObjectExists("Main Camera");
 
             var floor = GameObject.Find("Workshop Floor");
             var frontTyre = GameObject.Find("Front Tyre - Rounded Tread");
@@ -78,6 +78,16 @@ namespace DioramaRestorer.Editor
             else
                 Debug.LogError("[Diorama Restorer] Structural validation found " + errors
                     + " error(s) and " + warnings + " warning(s).");
+        }
+
+        private static int ValidateObjectExists(string objectName)
+        {
+            if (GameObject.Find(objectName) == null)
+            {
+                Debug.LogError("[Diorama Restorer] Missing scene object: " + objectName);
+                return 1;
+            }
+            return 0;
         }
 
         private static int ValidateRendererExists(string objectName)
