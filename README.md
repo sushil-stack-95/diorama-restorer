@@ -74,3 +74,9 @@ The lower chassis block has been replaced with a closed, longitudinally segmente
 Short chrome transition beads now bridge the lower front shield into the deck shoulders, with small dark press seams to define the junction. Existing rubber grip strips and footboard edge beads remain separate detailing layers.
 
 Unity validation is still required: check mesh winding and shading, footboard contact with the shield, grip-strip offsets, ground clearance and camera-angle intersections. This is procedural geometry and has not yet been compiled or rendered in the Unity Editor.
+
+## Rear wheel housing and engine casing integration
+
+A separate formed rear mudguard now follows the rear tyre crown with a clearance gap, visually tying the wheel into the rear body without replacing the existing formed side cowl. The rear hub area gains a layered cast-engine casing, painted inspection cover, perimeter lip, central boss, cover fasteners and restrained cooling ribs. A support bracket and two silencer clamps connect the casing area to the existing exhaust assembly.
+
+These are editable presentation meshes and fittings, not a mechanically accurate engine or suspension simulation. Inspect rear-wheel clearance, casing-to-spoke overlap, exhaust clamp alignment, mesh normals and visibility from both side and three-quarter camera angles in Unity. Unity compilation and rendered-scene QA remain pending.
