@@ -501,6 +501,7 @@ namespace DioramaRestorer.Editor
             AddMechanicalFinishing(root.transform, chrome, rubber, darkMetal);
             AddEngineAndChassisFinishing(root.transform, chrome, darkMetal, rubber);
             AddBrakeAndFrameDetailPass(root.transform, chrome, darkMetal, rubber, amber);
+            AddFinalSurfaceAndPanelPass(root.transform, chrome, darkMetal, rubber, leather);
 
             var stand = CreatePart(root.transform, "Centre Stand", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.20f, 0.22f), new Vector3(0.025f, 0.27f, 0.025f),
@@ -1232,6 +1233,104 @@ namespace DioramaRestorer.Editor
                         new Vector3(side * 0.471f, 1.075f + end * 0.027f, 0.66f),
                         new Vector3(0.006f, 0.006f, 0.006f),
                         Quaternion.identity, amber);
+                }
+            }
+        }
+
+        private static void AddFinalSurfaceAndPanelPass(Transform root, Material chrome,
+            Material darkMetal, Material rubber, Material leather)
+        {
+            // Pass 1: add short transverse grip ribs to the existing rubber footboard pads.
+            // They sit just above the formed deck and remain independent for easy tuning.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int groove = 0; groove < 5; groove++)
+                {
+                    float z = -0.30f + groove * 0.105f;
+                    CreateRodBetween(root, "Footboard Grip Pad Groove " + side + " " + groove,
+                        new Vector3(side * 0.115f - 0.052f, 0.779f, z),
+                        new Vector3(side * 0.115f + 0.052f, 0.779f, z),
+                        0.0035f, darkMetal);
+                }
+            }
+
+            // Pass 2: finish each tyre valve with a small protective cap and lock collar.
+            foreach (string wheel in new[] { "Front", "Rear" })
+            {
+                float z = wheel == "Front" ? -0.83f : 0.72f;
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector3 valveTip = new Vector3(side * 0.145f, 0.45f, z);
+                    CreatePart(root, wheel + " Tyre Valve Lock Collar " + side,
+                        PrimitiveType.Cylinder, valveTip,
+                        new Vector3(0.012f, 0.009f, 0.012f),
+                        Quaternion.Euler(0f, 0f, 90f), darkMetal);
+                    CreatePart(root, wheel + " Tyre Valve Dust Cap " + side,
+                        PrimitiveType.Cylinder, valveTip + new Vector3(side * 0.012f, 0f, 0f),
+                        new Vector3(0.009f, 0.014f, 0.009f),
+                        Quaternion.Euler(0f, 0f, 90f), chrome);
+                }
+            }
+
+            // Pass 3: thin rolled-edge beads follow both formed wheel mudguards.
+            foreach (string wheel in new[] { "Front", "Rear" })
+            {
+                Vector3 centre = wheel == "Front"
+                    ? new Vector3(0f, 0.41f, -0.83f)
+                    : new Vector3(0f, 0.41f, 0.72f);
+                float radius = wheel == "Front" ? 0.548f : 0.588f;
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector3 previous = new Vector3(side * 0.272f, centre.y + radius, centre.z);
+                    for (int segment = 1; segment <= 18; segment++)
+                    {
+                        float angle = Mathf.Lerp(-68f, 68f, segment / 18f) * Mathf.Deg2Rad;
+                        Vector3 next = new Vector3(side * 0.272f,
+                            centre.y + Mathf.Cos(angle) * radius,
+                            centre.z + Mathf.Sin(angle) * radius);
+                        CreateRodBetween(root, wheel + " Mudguard Rolled Edge " + side + " " + segment,
+                            previous, next, 0.0045f, chrome);
+                        previous = next;
+                    }
+                }
+            }
+
+            // Pass 4: small rear-cowl access-panel quarter-turn latches clarify service access.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 latch = new Vector3(side * 0.462f, 0.735f, 0.78f);
+                CreatePart(root, "Rear Cowl Access Quarter Turn Latch " + side,
+                    PrimitiveType.Cylinder, latch,
+                    new Vector3(0.012f, 0.018f, 0.012f),
+                    Quaternion.Euler(0f, 0f, 90f), chrome);
+                CreatePart(root, "Rear Cowl Access Latch Slot " + side,
+                    PrimitiveType.Cube, latch + new Vector3(side * 0.014f, 0f, 0f),
+                    new Vector3(0.003f, 0.003f, 0.018f),
+                    Quaternion.identity, darkMetal);
+            }
+
+            // Pass 5: subtle saddle side piping and short stitch marks add a finished
+            // upholstery edge without changing the seat's sculpted silhouette.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 previous = new Vector3(side * 0.245f, 1.465f, 0.08f);
+                for (int stitch = 1; stitch <= 12; stitch++)
+                {
+                    float t = stitch / 12f;
+                    Vector3 next = new Vector3(side * (0.245f - 0.012f * t),
+                        1.465f + 0.018f * Mathf.Sin(t * Mathf.PI),
+                        Mathf.Lerp(0.08f, 0.78f, t));
+                    CreateRodBetween(root, "Saddle Side Piping " + side + " " + stitch,
+                        previous, next, 0.0035f, leather);
+                    if (stitch % 2 == 0)
+                    {
+                        CreatePart(root, "Saddle Stitch " + side + " " + stitch,
+                            PrimitiveType.Sphere,
+                            next + new Vector3(side * 0.003f, 0.002f, 0f),
+                            new Vector3(0.004f, 0.003f, 0.004f),
+                            Quaternion.identity, chrome);
+                    }
+                    previous = next;
                 }
             }
         }
