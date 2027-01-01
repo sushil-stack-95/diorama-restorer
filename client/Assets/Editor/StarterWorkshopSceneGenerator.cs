@@ -1667,7 +1667,7 @@ namespace DioramaRestorer.Editor
         private static void CreateFormedFootboard(Transform parent, Material paint,
             Material chrome, Material darkMetal)
         {
-            const int lengthSegments = 16;
+            const int lengthSegments = 24;
             const int sectionPoints = 8;
             var vertices = new Vector3[(lengthSegments + 1) * sectionPoints + 2];
             var triangles = new int[(lengthSegments * sectionPoints + sectionPoints) * 6];
@@ -1735,8 +1735,8 @@ namespace DioramaRestorer.Editor
         private static void CreateFormedRearCowl(Transform parent, Material paint,
             Material chrome, Material darkMetal)
         {
-            const int lengthSegments = 28;
-            const int aroundSegments = 32;
+            const int lengthSegments = 40;
+            const int aroundSegments = 48;
             var vertices = new Vector3[(lengthSegments + 1) * (aroundSegments + 1) + 2];
             var triangles = new int[(lengthSegments * aroundSegments + aroundSegments) * 6];
 
@@ -1787,6 +1787,20 @@ namespace DioramaRestorer.Editor
             mesh.vertices = vertices;
             mesh.triangles = triangles;
             mesh.RecalculateNormals();
+
+            // The first and last ring vertices occupy the same seam positions.
+            // RecalculateNormals treats them as separate vertices, so average
+            // their normals to avoid a visible lighting discontinuity down the shell.
+            Vector3[] shellNormals = mesh.normals;
+            for (int length = 0; length <= lengthSegments; length++)
+            {
+                int first = length * (aroundSegments + 1);
+                int last = first + aroundSegments;
+                Vector3 seamNormal = (shellNormals[first] + shellNormals[last]).normalized;
+                shellNormals[first] = seamNormal;
+                shellNormals[last] = seamNormal;
+            }
+            mesh.normals = shellNormals;
             mesh.RecalculateBounds();
             CreateMeshPart(parent, "Rear Engine Cowl - Formed Shell", mesh, paint);
 
@@ -1882,8 +1896,8 @@ namespace DioramaRestorer.Editor
 
         private static void CreateCurvedFrontShield(Transform parent, Material material)
         {
-            const int widthSegments = 12;
-            const int heightSegments = 14;
+            const int widthSegments = 24;
+            const int heightSegments = 28;
             const float halfWidth = 0.235f;
             const float height = 0.76f;
             var vertices = new Vector3[(widthSegments + 1) * (heightSegments + 1)];
@@ -2064,8 +2078,8 @@ namespace DioramaRestorer.Editor
         private static void CreateWheelFender(Transform parent, string name, Vector3 centre,
             float outerRadius, float innerRadius, float halfWidth, Material material)
         {
-            const int arcSegments = 36;
-            const int widthSegments = 4;
+            const int arcSegments = 48;
+            const int widthSegments = 6;
             if (outerRadius <= innerRadius || innerRadius <= 0f) return;
 
             int layerVertexCount = (arcSegments + 1) * (widthSegments + 1);
