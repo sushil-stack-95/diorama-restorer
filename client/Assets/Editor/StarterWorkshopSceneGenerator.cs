@@ -284,6 +284,7 @@ namespace DioramaRestorer.Editor
             AddScooterFineDetails(root.transform, chrome, paint, rubber, darkMetal, leather);
             AddScooterSilhouettePass(root.transform, chrome, darkMetal, rubber);
             AddScooterDecalsAndWear(root.transform, paint, chrome, darkMetal);
+            AddMechanicalFinishing(root.transform, chrome, rubber, darkMetal);
 
             var stand = CreatePart(root.transform, "Centre Stand", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.20f, 0.22f), new Vector3(0.025f, 0.27f, 0.025f),
@@ -614,6 +615,71 @@ namespace DioramaRestorer.Editor
             CreateRodBetween(root, "Footboard Edge Bead Right",
                 new Vector3(0.255f, 0.83f, -0.48f), new Vector3(0.255f, 0.83f, 0.36f),
                 0.009f, rubber);
+        }
+
+        private static void AddMechanicalFinishing(Transform root, Material chrome,
+            Material rubber, Material darkMetal)
+        {
+            var cable = MakeMaterial("Scooter - Control Cable", new Color(0.045f, 0.052f, 0.058f), 0.18f, 0.42f);
+            var brass = MakeMaterial("Scooter - Mechanical Brass", new Color(0.55f, 0.36f, 0.14f), 0.72f, 0.58f);
+
+            // Front brake and control cables follow the handlebar stem in short, readable runs.
+            CreateRodBetween(root, "Front Brake Cable Upper",
+                new Vector3(-0.31f, 1.91f, -0.56f), new Vector3(-0.24f, 1.68f, -0.62f),
+                0.009f, cable);
+            CreateRodBetween(root, "Front Brake Cable Mid",
+                new Vector3(-0.24f, 1.68f, -0.62f), new Vector3(-0.18f, 1.35f, -0.69f),
+                0.009f, cable);
+            CreateRodBetween(root, "Front Brake Cable Lower",
+                new Vector3(-0.18f, 1.35f, -0.69f), new Vector3(-0.08f, 0.90f, -0.83f),
+                0.009f, cable);
+            CreateRodBetween(root, "Throttle Cable Upper",
+                new Vector3(0.31f, 1.91f, -0.55f), new Vector3(0.27f, 1.62f, -0.60f),
+                0.007f, cable);
+            CreateRodBetween(root, "Throttle Cable Lower",
+                new Vector3(0.27f, 1.62f, -0.60f), new Vector3(0.13f, 1.05f, -0.68f),
+                0.007f, cable);
+
+            // Fuel cap and its shallow retaining ring on the rear body shoulder.
+            CreatePart(root, "Fuel Filler Brass Ring", PrimitiveType.Cylinder,
+                new Vector3(0.0f, 1.355f, 0.83f), new Vector3(0.085f, 0.012f, 0.085f),
+                Quaternion.identity, brass);
+            CreatePart(root, "Fuel Filler Cap", PrimitiveType.Cylinder,
+                new Vector3(0.0f, 1.371f, 0.83f), new Vector3(0.061f, 0.012f, 0.061f),
+                Quaternion.identity, darkMetal);
+            CreatePart(root, "Fuel Cap Centre Fastener", PrimitiveType.Cylinder,
+                new Vector3(0.0f, 1.385f, 0.83f), new Vector3(0.014f, 0.008f, 0.014f),
+                Quaternion.identity, chrome);
+
+            // Side-operated kick-start lever with a rubber toe pad.
+            CreateRodBetween(root, "Kick Start Pivot",
+                new Vector3(0.43f, 0.53f, 0.66f), new Vector3(0.49f, 0.48f, 0.70f),
+                0.035f, brass);
+            CreateRodBetween(root, "Kick Start Lever Arm",
+                new Vector3(0.49f, 0.48f, 0.70f), new Vector3(0.49f, 0.30f, 0.88f),
+                0.018f, chrome);
+            CreateRodBetween(root, "Kick Start Rubber Toe Pad",
+                new Vector3(0.49f, 0.30f, 0.88f), new Vector3(0.49f, 0.30f, 1.02f),
+                0.027f, rubber);
+
+            // Rear brake pedal and its compact linkage.
+            CreateRodBetween(root, "Rear Brake Pedal Linkage",
+                new Vector3(-0.25f, 0.55f, 0.25f), new Vector3(-0.39f, 0.43f, 0.18f),
+                0.014f, darkMetal);
+            CreateRodBetween(root, "Rear Brake Pedal Rubber",
+                new Vector3(-0.39f, 0.43f, 0.18f), new Vector3(-0.49f, 0.43f, 0.18f),
+                0.025f, rubber);
+
+            // Valve stems and small caps make the wheel assemblies feel serviceable.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreateRodBetween(root, "Front Tyre Valve Stem " + side,
+                    new Vector3(side * 0.105f, 0.41f, -0.83f),
+                    new Vector3(side * 0.145f, 0.45f, -0.83f), 0.008f, brass);
+                CreateRodBetween(root, "Rear Tyre Valve Stem " + side,
+                    new Vector3(side * 0.105f, 0.41f, 0.72f),
+                    new Vector3(side * 0.145f, 0.45f, 0.72f), 0.008f, brass);
+            }
         }
 
         private static void AddScooterDecalsAndWear(Transform root, Material paint,
