@@ -1,12 +1,20 @@
 # Diorama Restorer — Unity Client (URP Mobile)
 
-Open `client/` in **Unity 2022.3 LTS** (or Unity 6 LTS) with the **Universal Render Pipeline (URP)** mobile template and **Addressables** package installed.
+Open `client/` in **Unity 2022.3.20f1**. The repository now includes a Unity package manifest with URP 14, Input System, Addressables, TextMeshPro and Unity Test Framework dependencies. Open the folder as a Unity project and allow Package Manager to resolve dependencies on first launch. The project scaffold is present; scene and authored 3D asset creation is the next implementation step.
 
 ## Directory Mapping (SDD v1.1 §3.1)
 - `Assets/_Game/Core/` — `GameStateMachine`, `SaveService` (atomic offline-first v3 save + non-blocking sync queue), `AudioHapticsService` (velocity-mapped ASMR + pentatonic chimes).
 - `Assets/_Game/Diorama/` — `DioramaManifestModels`, `MaskPainter` (512×512 RGBA8 RT + 64×64 CPU progress mirror + `"DR"` RLE encoder), `PartController`, `SnapSocket`, `DioramaOrbitCamera`.
 - `Assets/_Game/Art/Shaders/` — `UnifiedRestoration.shader` (URP PBR restoration surface with dynamic RGBA MaskMap, before/after wipe, colorblind hint hatch, normal/metallic/AO/emission texture support) and `MaskBrushBlit.shader`.
 
+## Unity project bootstrap
+
+The `client/` directory is now a recognized Unity project root with:
+- `ProjectSettings/ProjectVersion.txt` pinned to Unity 2022.3.20f1.
+- `Packages/manifest.json` declaring URP 14.0.11, Input System, Addressables, TextMeshPro, UGUI and Unity Test Framework.
+- Root `.gitignore` rules for Unity-generated folders and build outputs.
+
+Unity will generate its local `Library/` cache and resolved package lock on first open. These generated files are intentionally not committed. No scene, scooter mesh, prefab or authored texture has been fabricated; those will be added as the next build step using repository-safe starter assets and editor tooling.
 ## Phase 1 — Visual Upgrade
 
 The restoration shader now supports the following material maps while retaining the existing RGBA restoration-mask contract:
