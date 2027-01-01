@@ -218,16 +218,16 @@ namespace DioramaRestorer.Editor
             CreateTorusTyre(root.transform, "Rear Tyre - Rounded Tread", new Vector3(0f, 0.41f, 0.72f), 0.335f, 0.095f, rubber);
             CreateTorusTyre(root.transform, "Front Tyre - Rounded Tread", new Vector3(0f, 0.41f, -0.83f), 0.335f, 0.095f, rubber);
             CreatePart(root.transform, "Rear Hub", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.43f, 0.72f), new Vector3(0.185f, 0.20f, 0.20f),
+                new Vector3(0f, 0.41f, 0.72f), new Vector3(0.185f, 0.20f, 0.20f),
                 Quaternion.Euler(0f, 0f, 90f), chrome);
             CreatePart(root.transform, "Front Hub", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.43f, -0.83f), new Vector3(0.185f, 0.20f, 0.20f),
+                new Vector3(0f, 0.41f, -0.83f), new Vector3(0.185f, 0.20f, 0.20f),
                 Quaternion.Euler(0f, 0f, 90f), chrome);
 
             var rotor = MakeMaterial("Scooter - Brake Rotor", new Color(0.38f, 0.41f, 0.43f), 0.88f, 0.72f);
             var darkMetal = MakeMaterial("Scooter - Dark Hardware", new Color(0.075f, 0.085f, 0.09f), 0.78f, 0.55f);
-            AddWheelDetails(root.transform, "Rear", new Vector3(0f, 0.43f, 0.72f), 0.335f, rotor, chrome, darkMetal);
-            AddWheelDetails(root.transform, "Front", new Vector3(0f, 0.43f, -0.83f), 0.335f, rotor, chrome, darkMetal);
+            AddWheelDetails(root.transform, "Rear", new Vector3(0f, 0.41f, 0.72f), 0.335f, rotor, chrome, darkMetal);
+            AddWheelDetails(root.transform, "Front", new Vector3(0f, 0.41f, -0.83f), 0.335f, rotor, chrome, darkMetal);
 
             CreatePart(root.transform, "Lower Chassis", PrimitiveType.Cube,
                 new Vector3(0f, 0.66f, -0.02f), new Vector3(0.48f, 0.24f, 1.25f),
@@ -237,7 +237,7 @@ namespace DioramaRestorer.Editor
             CreateEllipsoidPart(root.transform, "Rear Engine Cowl - Rounded Shell",
                 new Vector3(0f, 0.80f, 0.66f), new Vector3(0.48f, 0.55f, 0.55f), paint);
             CreateWheelFender(root.transform, "Front Mudguard - Curved Mesh",
-                new Vector3(0f, 0.43f, -0.83f), 0.54f, 0.50f, 0.28f, paint);
+                new Vector3(0f, 0.41f, -0.83f), 0.54f, 0.50f, 0.28f, paint);
 
             CreatePart(root.transform, "Front Fork", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.95f, -0.82f), new Vector3(0.055f, 0.48f, 0.055f),
