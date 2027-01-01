@@ -23,12 +23,14 @@ namespace DioramaRestorer.Diorama
                 return;
             }
             maskPainter.OnStageProgressChanged += HandleStageProgressChanged;
+            partController.OnManifestBound += SyncCurrentProgress;
             SyncCurrentProgress();
         }
 
         private void OnDisable()
         {
             if (maskPainter != null) maskPainter.OnStageProgressChanged -= HandleStageProgressChanged;
+            if (partController != null) partController.OnManifestBound -= SyncCurrentProgress;
         }
 
         private void SyncCurrentProgress()
