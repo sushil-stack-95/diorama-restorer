@@ -820,8 +820,104 @@ namespace DioramaRestorer.Editor
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
             ConfigureSurfaceResponse(material, name, metallic, smoothness);
+            ApplyProceduralSurfaceMaps(material, name);
             EditorUtility.SetDirty(material);
             return material;
+        }
+
+        private static void ApplyProceduralSurfaceMaps(Material material, string materialName)
+        {
+            bool isPaint = materialName.Contains("Enamel");
+            bool isRubber = materialName.Contains("Rubber");
+            bool isLeather = materialName.Contains("Leather");
+            bool isWood = materialName.Contains("Wood");
+            bool isConcrete = materialName.Contains("Concrete");
+            bool isApplicable = isPaint || isRubber || isLeather || isWood || isConcrete;
+            if (!isApplicable) return;
+
+            EnsureFolder("Assets/_Game/Art", "Textures");
+            string safeName = materialName.Replace(" ", "_");
+            string basePath = "Assets/_Game/Art/Textures/" + safeName + "_Surface.png";
+            string normalPath = "Assets/_Game/Art/Textures/" + safeName + "_Normal.png";
+
+            float colourAmplitude = isRubber ? 0.075f : isLeather ? 0.055f :
+                isWood ? 0.045f : isConcrete ? 0.035f : 0.018f;
+            float normalStrength = isRubber ? 0.34f : isLeather ? 0.26f :
+                isWood ? 0.20f : isConcrete ? 0.18f : 0.10f;
+            float noiseScale = isRubber ? 0.19f : isLeather ? 0.12f :
+                isWood ? 0.055f : isConcrete ? 0.085f : 0.16f;
+            const int textureSize = 128;
+            int seed = Mathf.Abs(materialName.GetHashCode()) % 997;
+
+            if (!System.IO.File.Exists(basePath) || !System.IO.File.Exists(normalPath))
+            {
+                var albedo = new Texture2D(textureSize, textureSize, TextureFormat.RGBA32, true, false);
+                var normal = new Texture2D(textureSize, textureSize, TextureFormat.RGBA32, true, true);
+                albedo.wrapMode = TextureWrapMode.Repeat;
+                normal.wrapMode = TextureWrapMode.Repeat;
+                albedo.filterMode = FilterMode.Bilinear;
+                normal.filterMode = FilterMode.Bilinear;
+
+                for (int y = 0; y < textureSize; y++)
+                for (int x = 0; x < textureSize; x++)
+                {
+                    float u = x / (float)textureSize;
+                    float v = y / (float)textureSize;
+                    float n = Mathf.PerlinNoise((u * textureSize + seed) * noiseScale,
+                        (v * textureSize + seed * 0.37f) * noiseScale);
+                    float modulation = 1f + (n - 0.5f) * colourAmplitude;
+                    albedo.SetPixel(x, y, new Color(modulation, modulation, modulation, 1f));
+
+                    float left = Mathf.PerlinNoise(((u - 1f / textureSize) * textureSize + seed) * noiseScale,
+                        (v * textureSize + seed * 0.37f) * noiseScale);
+                    float right = Mathf.PerlinNoise(((u + 1f / textureSize) * textureSize + seed) * noiseScale,
+                        (v * textureSize + seed * 0.37f) * noiseScale);
+                    float down = Mathf.PerlinNoise((u * textureSize + seed) * noiseScale,
+                        ((v - 1f / textureSize) * textureSize + seed * 0.37f) * noiseScale);
+                    float up = Mathf.PerlinNoise((u * textureSize + seed) * noiseScale,
+                        ((v + 1f / textureSize) * textureSize + seed * 0.37f) * noiseScale);
+                    Vector3 tangentNormal = new Vector3(
+                        -(right - left) * normalStrength * 5f,
+                        -(up - down) * normalStrength * 5f, 1f).normalized;
+                    normal.SetPixel(x, y, new Color(
+                        tangentNormal.x * 0.5f + 0.5f,
+                        tangentNormal.y * 0.5f + 0.5f,
+                        tangentNormal.z * 0.5f + 0.5f, 1f));
+                }
+
+                albedo.Apply(true, false);
+                normal.Apply(true, false);
+                System.IO.File.WriteAllBytes(basePath, albedo.EncodeToPNG());
+                System.IO.File.WriteAllBytes(normalPath, normal.EncodeToPNG());
+                Object.DestroyImmediate(albedo);
+                Object.DestroyImmediate(normal);
+                AssetDatabase.ImportAsset(basePath, ImportAssetOptions.ForceUpdate);
+                AssetDatabase.ImportAsset(normalPath, ImportAssetOptions.ForceUpdate);
+            }
+
+            var baseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(basePath);
+            var normalTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath);
+            if (baseTexture != null)
+            {
+                if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", baseTexture);
+                if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", baseTexture);
+            }
+            if (normalTexture != null)
+            {
+                var importer = AssetImporter.GetAtPath(normalPath) as TextureImporter;
+                if (importer != null && importer.textureType != TextureImporterType.NormalMap)
+                {
+                    importer.textureType = TextureImporterType.NormalMap;
+                    importer.SaveAndReimport();
+                    normalTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath);
+                }
+                if (material.HasProperty("_BumpMap"))
+                {
+                    material.SetTexture("_BumpMap", normalTexture);
+                    material.EnableKeyword("_NORMALMAP");
+                    SetFloatIfPresent(material, "_BumpScale", normalStrength);
+                }
+            }
         }
 
         private static void ConfigureSurfaceResponse(Material material, string name,
