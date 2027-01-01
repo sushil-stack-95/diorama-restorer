@@ -96,3 +96,9 @@ These are proportion and detail-placement refinements based on the generator's c
 After generating the starter scene, run **Diorama Restorer → Validate Starter Workshop Scene** from the Unity Editor. The validator opens the generated workshop scene and checks that the primary wheel, body, saddle, both saddle support rails and headlamp renderers exist, confirms the main camera object is present, reports front/rear tyre-to-floor contact gaps, checks the full 3D bounds separation between the saddle and rear cowl, verifies that both support rails reach the saddle mounting bounds, and warns if the combined scooter renderer bounds extend outside the Main Camera frustum.
 
 This is a structural/bounds sanity check, not a substitute for rendered visual inspection. Material appearance, mesh normals, occlusion from the intended camera, reflections, shadows and actual play-mode behaviour still require opening the scene in Unity and inspecting it. The validator itself must be run in the Unity Editor; source-level checks alone do not establish that the scene compiles or passes these runtime bounds checks.
+
+## Scooter cable-retainer mounting detail
+
+The four steering-area cable retainers now include paired low-profile mounting feet and small brass bolt heads at the ends of each bridge. This makes the clips read more like attached brackets and keeps the mounting details independently editable in the generated scene. The existing centre retainer screw remains as a separate detail.
+
+Check the feet and bolt heads for overlap with the cable, fork and shield in Unity from front and three-quarter views. This is a procedural geometry refinement only; Unity compilation and rendered visual QA have not yet been performed.
