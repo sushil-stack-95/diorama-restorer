@@ -29,6 +29,7 @@ namespace DioramaRestorer.Diorama
 
         public RenderTexture ActiveMaskTexture => _maskRT;
         public event Action<float> OnProgressChanged;
+        public event Action<string, float> OnStageProgressChanged;
 
         private static RenderTexture EnsureSharedScratch()
         {
@@ -192,6 +193,7 @@ namespace DioramaRestorer.Diorama
 
             float pct = sum / _mirrorGrid.Length;
             OnProgressChanged?.Invoke(pct);
+            OnStageProgressChanged?.Invoke(stage, pct);
             return pct;
         }
 
