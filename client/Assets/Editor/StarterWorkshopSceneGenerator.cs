@@ -189,6 +189,8 @@ namespace DioramaRestorer.Editor
             {
                 int a = ring * (tubeSegments + 1) + tube;
                 int b = a + tubeSegments + 1;
+                // Outward-facing winding for the tyre's rounded outer surface.
+                // Outward-facing winding for the ellipsoid shell.
                 triangles[ti++] = a; triangles[ti++] = a + 1; triangles[ti++] = b;
                 triangles[ti++] = a + 1; triangles[ti++] = b + 1; triangles[ti++] = b;
             }
