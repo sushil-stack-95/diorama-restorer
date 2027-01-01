@@ -244,6 +244,7 @@ namespace DioramaRestorer.Editor
             CreateFormedRearCowl(root.transform, paint, chrome, darkMetal);
             CreateWheelFender(root.transform, "Front Mudguard - Curved Mesh",
                 new Vector3(0f, 0.41f, -0.83f), 0.54f, 0.50f, 0.28f, paint);
+            AddRearAssemblyIntegration(root.transform, paint, chrome, darkMetal);
 
             CreatePart(root.transform, "Front Fork", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.95f, -0.82f), new Vector3(0.055f, 0.48f, 0.055f),
@@ -1103,6 +1104,73 @@ namespace DioramaRestorer.Editor
                 CreatePart(root, "Front Shield Lower Mount " + side, PrimitiveType.Cylinder,
                     new Vector3(side * 0.145f, 0.70f, -0.615f),
                     new Vector3(0.025f, 0.009f, 0.025f), Quaternion.Euler(90f, 0f, 0f), chrome);
+            }
+        }
+
+        private static void AddRearAssemblyIntegration(Transform root, Material paint,
+            Material chrome, Material darkMetal)
+        {
+            // A formed rear mudguard follows the tyre crown and leaves a deliberate
+            // clearance gap; it is separate from the broad side cowl above it.
+            CreateWheelFender(root, "Rear Wheel Housing - Formed Mudguard",
+                new Vector3(0f, 0.41f, 0.72f), 0.58f, 0.52f, 0.265f, paint);
+
+            // Layered side casing sits outboard of the rear hub and gives the engine
+            // area a readable mechanical boundary without covering the outer tyre.
+            CreatePart(root, "Rear Engine Casing - Main Casting", PrimitiveType.Cylinder,
+                new Vector3(0.185f, 0.425f, 0.72f), new Vector3(0.315f, 0.105f, 0.325f),
+                Quaternion.Euler(0f, 0f, 90f), darkMetal);
+            CreatePart(root, "Rear Engine Casing - Painted Cover", PrimitiveType.Cylinder,
+                new Vector3(0.246f, 0.425f, 0.72f), new Vector3(0.275f, 0.038f, 0.285f),
+                Quaternion.Euler(0f, 0f, 90f), paint);
+
+            // A raised perimeter lip, central inspection boss and evenly spaced
+            // fasteners make the cover read as a serviceable cast assembly.
+            const int rimSegments = 28;
+            Vector3 previous = new Vector3(0.269f, 0.425f + 0.139f, 0.72f);
+            for (int i = 1; i <= rimSegments; i++)
+            {
+                float angle = i / (float)rimSegments * Mathf.PI * 2f;
+                Vector3 next = new Vector3(0.269f,
+                    0.425f + Mathf.Cos(angle) * 0.139f,
+                    0.72f + Mathf.Sin(angle) * 0.139f);
+                CreateRodBetween(root, "Engine Casing Cover Rim " + i,
+                    previous, next, 0.006f, chrome);
+                previous = next;
+            }
+
+            CreatePart(root, "Engine Casing Inspection Boss", PrimitiveType.Cylinder,
+                new Vector3(0.271f, 0.425f, 0.72f), new Vector3(0.095f, 0.025f, 0.095f),
+                Quaternion.Euler(0f, 0f, 90f), darkMetal);
+            for (int i = 0; i < 8; i++)
+            {
+                float angle = i / 8f * Mathf.PI * 2f;
+                CreatePart(root, "Engine Casing Cover Bolt " + i, PrimitiveType.Cylinder,
+                    new Vector3(0.273f, 0.425f + Mathf.Cos(angle) * 0.119f,
+                        0.72f + Mathf.Sin(angle) * 0.119f),
+                    new Vector3(0.018f, 0.009f, 0.018f),
+                    Quaternion.Euler(0f, 0f, 90f), chrome);
+            }
+
+            // Short cooling ribs and exhaust clamps visually connect the casing
+            // to the existing silencer/header instead of leaving it as a loose prop.
+            for (int rib = 0; rib < 4; rib++)
+            {
+                float y = 0.345f + rib * 0.045f;
+                CreateRodBetween(root, "Engine Casing Cooling Rib " + rib,
+                    new Vector3(0.276f, y, 0.585f),
+                    new Vector3(0.276f, y, 0.855f), 0.005f, darkMetal);
+            }
+            CreateRodBetween(root, "Exhaust Casing Support Bracket",
+                new Vector3(0.30f, 0.43f, 0.49f),
+                new Vector3(0.34f, 0.37f, 0.61f), 0.014f, darkMetal);
+            for (int clamp = 0; clamp < 2; clamp++)
+            {
+                float z = clamp == 0 ? 0.63f : 0.91f;
+                CreatePart(root, "Exhaust Silencer Mounting Clamp " + clamp,
+                    PrimitiveType.Cylinder, new Vector3(0.31f, 0.36f, z),
+                    new Vector3(0.086f, 0.018f, 0.086f),
+                    Quaternion.Euler(90f, 0f, 0f), chrome);
             }
         }
 
