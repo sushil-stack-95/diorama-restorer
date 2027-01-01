@@ -830,8 +830,8 @@ namespace DioramaRestorer.Editor
         {
             const int lengthSegments = 28;
             const int aroundSegments = 32;
-            var vertices = new Vector3[(lengthSegments + 1) * (aroundSegments + 1)];
-            var triangles = new int[lengthSegments * aroundSegments * 6];
+            var vertices = new Vector3[(lengthSegments + 1) * (aroundSegments + 1) + 2];
+            var triangles = new int[(lengthSegments * aroundSegments + aroundSegments) * 6];
 
             // Cross-sections tuck in at both ends and carry more volume through the centre.
             for (int length = 0; length <= lengthSegments; length++)
@@ -860,6 +860,22 @@ namespace DioramaRestorer.Editor
                 triangles[ti++] = a + 1; triangles[ti++] = b + 1; triangles[ti++] = b;
             }
 
+            int frontCentre = (lengthSegments + 1) * (aroundSegments + 1);
+            int rearCentre = frontCentre + 1;
+            vertices[frontCentre] = new Vector3(0f, 0.765f, 0.10f);
+            vertices[rearCentre] = new Vector3(0f, 0.747f, 1.22f);
+            int frontRing = 0;
+            int rearRing = lengthSegments * (aroundSegments + 1);
+            for (int around = 0; around < aroundSegments; around++)
+            {
+                // Close both ends so the formed shell has no open cross-section.
+                triangles[ti++] = frontCentre;
+                triangles[ti++] = frontRing + around + 1;
+                triangles[ti++] = frontRing + around;
+                triangles[ti++] = rearCentre;
+                triangles[ti++] = rearRing + around;
+                triangles[ti++] = rearRing + around + 1;
+            }
             var mesh = new Mesh { name = "Scooter_Rear_Cowl_Formed_Shell" };
             mesh.vertices = vertices;
             mesh.triangles = triangles;
