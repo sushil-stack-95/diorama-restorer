@@ -58,3 +58,11 @@ The rear shock assemblies now include separate helical coil springs wrapped arou
 ## Scooter control cable routing refinement
 
 The front-brake and throttle cable runs now use segmented cubic-Bezier sweeps to soften the bends between the handlebar controls and lower steering assembly. Four small retainers with visible fasteners have been added at selected points to visually anchor the cables to the steering area. The cables and clips remain separate editable scene objects; confirm that the clips sit against the intended frame surfaces and do not intersect the shield or fork when viewed in Unity.
+
+## Formed rear cowl and body-panel transitions
+
+The rear engine cowl has been upgraded from a single ellipsoid to a longitudinally shaped mesh with changing cross-sections. The front shoulder and tail taper toward their ends while the centre retains more engine volume, producing a more intentional pressed-shell silhouette. The mesh is closed at both ends.
+
+New narrow upper shoulder beads and lower return lines follow sampled points from the same cowl profile, with a small tail closing seam and paired fasteners to clarify the panel boundary. These details are separate editable objects rather than baked decoration.
+
+This is still procedural geometry: inspect normals, the saddle-to-cowl transition, rear wheel clearance, trim intersections and the final camera silhouette in Unity. Unity Editor compilation and rendered-scene QA have not yet been performed.
