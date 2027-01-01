@@ -41,6 +41,8 @@ namespace DioramaRestorer.Editor
 
             errors += ValidateRendererExists("Front Tyre - Rounded Tread");
             errors += ValidateRendererExists("Rear Tyre - Rounded Tread");
+            errors += ValidateRendererExists("Front Mudguard - Curved Mesh");
+            errors += ValidateRendererExists("Rear Wheel Housing - Formed Mudguard");
             errors += ValidateRendererExists("Rear Engine Cowl - Formed Shell");
             errors += ValidateRendererExists("Saddle - Sculpted Leather");
             errors += ValidateRendererExists("Saddle Support Rail Left");
@@ -698,8 +700,10 @@ namespace DioramaRestorer.Editor
 
             var rotor = MakeMaterial("Scooter - Brake Rotor", new Color(0.38f, 0.41f, 0.43f), 0.88f, 0.72f);
             var darkMetal = MakeMaterial("Scooter - Dark Hardware", new Color(0.075f, 0.085f, 0.09f), 0.78f, 0.55f);
-            AddWheelDetails(root.transform, "Rear", new Vector3(0f, 0.41f, 0.72f), 0.335f, rotor, chrome, darkMetal);
-            AddWheelDetails(root.transform, "Front", new Vector3(0f, 0.41f, -0.83f), 0.335f, rotor, chrome, darkMetal);
+            AddWheelDetails(root.transform, "Rear", new Vector3(0f, 0.41f, 0.72f),
+                ScooterTyreMajorRadius, rotor, chrome, darkMetal);
+            AddWheelDetails(root.transform, "Front", new Vector3(0f, 0.41f, -0.83f),
+                ScooterTyreMajorRadius, rotor, chrome, darkMetal);
 
             CreateFormedFootboard(root.transform, paint, chrome, darkMetal);
             CreateCurvedFrontShield(root.transform, paint);
@@ -900,7 +904,8 @@ namespace DioramaRestorer.Editor
                     new Vector3(0.055f, 0.055f, 0.055f),
                     Quaternion.Euler(0f, 0f, 90f), darkMetal);
             }
-            CreateTyreTread(parent, label + " Tyre Tread", centre, wheelRadius, 0.095f, darkMetal);
+            CreateTyreTread(parent, label + " Tyre Tread", centre, wheelRadius,
+                ScooterTyreTubeRadius, darkMetal);
         }
 
         private static void CreateBrakeRotor(Transform parent, string name, Vector3 centre,
