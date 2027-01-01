@@ -1,0 +1,239 @@
+#if UNITY_EDITOR
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+namespace DioramaRestorer.Editor
+{
+    /// <summary>
+    /// Creates a deterministic, editable starter workshop scene and a blockout
+    /// Vintage Scooter from Unity primitives. Replace blockout parts with authored
+    /// meshes as the art pass progresses.
+    /// </summary>
+    public static class StarterWorkshopSceneGenerator
+    {
+        private const string SceneFolder = "Assets/_Game/Scenes";
+        private const string MaterialFolder = "Assets/_Game/Art/Materials";
+        private const string ScenePath = SceneFolder + "/WorkshopStarter.unity";
+
+        [MenuItem("Diorama Restorer/Generate Starter Workshop Scene")]
+        public static void Generate()
+        {
+            EnsureFolder("Assets/_Game", "Scenes");
+            EnsureFolder("Assets/_Game/Art", "Materials");
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            ConfigureEnvironment();
+            CreateWorkshop();
+            CreateScooter();
+
+            var pivot = new GameObject("CameraTarget_Scooter").transform;
+            pivot.position = new Vector3(0f, 1.05f, 0f);
+
+            var cameraObject = new GameObject("Main Camera");
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.tag = "MainCamera";
+            camera.fieldOfView = 38f;
+            camera.nearClipPlane = 0.05f;
+            camera.farClipPlane = 100f;
+            cameraObject.AddComponent<AudioListener>();
+            var orbit = cameraObject.AddComponent<DioramaRestorer.Diorama.DioramaOrbitCamera>();
+            SetPrivateField(orbit, "targetPivot", pivot);
+            orbit.Configure(4.8f);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            Selection.activeObject = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
+            Debug.Log("[Diorama Restorer] Starter workshop scene generated at " + ScenePath);
+        }
+
+        private static void ConfigureEnvironment()
+        {
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.31f, 0.36f, 0.43f);
+            RenderSettings.ambientEquatorColor = new Color(0.18f, 0.20f, 0.23f);
+            RenderSettings.ambientGroundColor = new Color(0.07f, 0.065f, 0.06f);
+            RenderSettings.fog = true;
+            RenderSettings.fogColor = new Color(0.13f, 0.14f, 0.16f);
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogDensity = 0.018f;
+
+            var sunObject = new GameObject("Key Light - Warm Softbox");
+            var sun = sunObject.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = new Color(1f, 0.82f, 0.64f);
+            sun.intensity = 1.15f;
+            sun.shadows = LightShadows.Soft;
+            sunObject.transform.rotation = Quaternion.Euler(42f, -32f, 0f);
+
+            AddPointLight("Fill Light - Cool", new Vector3(-2.5f, 2.8f, -1.8f),
+                new Color(0.48f, 0.66f, 1f), 42f, 4.5f);
+            AddPointLight("Rim Light - Warm", new Vector3(1.8f, 2.4f, 2.1f),
+                new Color(1f, 0.55f, 0.28f), 55f, 3.8f);
+        }
+
+        private static void CreateWorkshop()
+        {
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floor.name = "Workshop Floor";
+            floor.transform.position = new Vector3(0f, -0.12f, 0f);
+            floor.transform.localScale = new Vector3(8f, 0.2f, 8f);
+            Apply(floor, MakeMaterial("Workshop Concrete", new Color(0.20f, 0.21f, 0.22f), 0.05f, 0.35f));
+
+            var backWall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            backWall.name = "Workshop Backdrop";
+            backWall.transform.position = new Vector3(0f, 1.8f, 3.6f);
+            backWall.transform.localScale = new Vector3(8f, 3.8f, 0.15f);
+            Apply(backWall, MakeMaterial("Backdrop Charcoal", new Color(0.075f, 0.085f, 0.10f), 0f, 0.5f));
+
+            var bench = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            bench.name = "Restoration Bench";
+            bench.transform.position = new Vector3(-2.1f, 0.55f, 0.8f);
+            bench.transform.localScale = new Vector3(1.8f, 0.12f, 1.1f);
+            Apply(bench, MakeMaterial("Bench Wood", new Color(0.22f, 0.105f, 0.045f), 0f, 0.38f));
+        }
+
+        private static void CreateScooter()
+        {
+            var root = new GameObject("Vintage Scooter - Procedural Blockout");
+            var paint = MakeMaterial("Scooter - Deep Teal Enamel", new Color(0.035f, 0.30f, 0.31f), 0.72f, 0.68f);
+            var chrome = MakeMaterial("Scooter - Chrome", new Color(0.72f, 0.76f, 0.80f), 0.92f, 0.88f);
+            var rubber = MakeMaterial("Scooter - Rubber", new Color(0.025f, 0.028f, 0.03f), 0f, 0.32f);
+            var leather = MakeMaterial("Scooter - Saddle Leather", new Color(0.16f, 0.055f, 0.025f), 0.02f, 0.48f);
+            var lamp = MakeMaterial("Scooter - Headlamp Glass", new Color(0.72f, 0.84f, 0.92f), 0.2f, 0.9f);
+            lamp.EnableKeyword("_EMISSION");
+            lamp.SetColor("_EmissionColor", new Color(0.12f, 0.18f, 0.22f));
+
+            // Wheels are cylinders rotated so their axle runs across the scooter.
+            CreatePart(root.transform, "Rear Tyre", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.43f, 0.72f), new Vector3(0.17f, 0.43f, 0.43f),
+                Quaternion.Euler(0f, 0f, 90f), rubber);
+            CreatePart(root.transform, "Front Tyre", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.43f, -0.83f), new Vector3(0.17f, 0.43f, 0.43f),
+                Quaternion.Euler(0f, 0f, 90f), rubber);
+            CreatePart(root.transform, "Rear Hub", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.43f, 0.72f), new Vector3(0.185f, 0.20f, 0.20f),
+                Quaternion.Euler(0f, 0f, 90f), chrome);
+            CreatePart(root.transform, "Front Hub", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.43f, -0.83f), new Vector3(0.185f, 0.20f, 0.20f),
+                Quaternion.Euler(0f, 0f, 90f), chrome);
+
+            CreatePart(root.transform, "Lower Chassis", PrimitiveType.Cube,
+                new Vector3(0f, 0.66f, -0.02f), new Vector3(0.48f, 0.24f, 1.25f),
+                Quaternion.identity, paint);
+            CreatePart(root.transform, "Front Leg Shield", PrimitiveType.Capsule,
+                new Vector3(0f, 1.02f, -0.55f), new Vector3(0.22f, 0.72f, 0.16f),
+                Quaternion.Euler(90f, 0f, 0f), paint);
+            CreatePart(root.transform, "Rear Engine Cowl", PrimitiveType.Sphere,
+                new Vector3(0f, 0.80f, 0.66f), new Vector3(0.48f, 0.55f, 0.55f),
+                Quaternion.identity, paint);
+            CreatePart(root.transform, "Front Mudguard", PrimitiveType.Sphere,
+                new Vector3(0f, 0.77f, -0.83f), new Vector3(0.46f, 0.18f, 0.58f),
+                Quaternion.identity, paint);
+
+            CreatePart(root.transform, "Front Fork", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.95f, -0.82f), new Vector3(0.055f, 0.48f, 0.055f),
+                Quaternion.Euler(-12f, 0f, 0f), chrome);
+            CreatePart(root.transform, "Handlebar Stem", PrimitiveType.Cylinder,
+                new Vector3(0f, 1.68f, -0.52f), new Vector3(0.045f, 0.25f, 0.045f),
+                Quaternion.identity, chrome);
+            CreatePart(root.transform, "Handlebar", PrimitiveType.Cylinder,
+                new Vector3(0f, 1.88f, -0.52f), new Vector3(0.035f, 0.48f, 0.035f),
+                Quaternion.Euler(0f, 0f, 90f), chrome);
+            CreatePart(root.transform, "Saddle", PrimitiveType.Capsule,
+                new Vector3(0f, 1.13f, 0.43f), new Vector3(0.28f, 0.13f, 0.52f),
+                Quaternion.Euler(0f, 90f, 0f), leather);
+            CreatePart(root.transform, "Headlamp Housing", PrimitiveType.Cylinder,
+                new Vector3(0f, 1.58f, -0.72f), new Vector3(0.10f, 0.19f, 0.19f),
+                Quaternion.Euler(0f, 0f, 90f), chrome);
+            CreatePart(root.transform, "Headlamp Lens", PrimitiveType.Sphere,
+                new Vector3(0f, 1.58f, -0.83f), new Vector3(0.055f, 0.14f, 0.14f),
+                Quaternion.identity, lamp);
+
+            CreatePart(root.transform, "Left Mirror Stem", PrimitiveType.Cylinder,
+                new Vector3(-0.25f, 1.98f, -0.55f), new Vector3(0.018f, 0.23f, 0.018f),
+                Quaternion.Euler(0f, 0f, -18f), chrome);
+            CreatePart(root.transform, "Right Mirror Stem", PrimitiveType.Cylinder,
+                new Vector3(0.25f, 1.98f, -0.55f), new Vector3(0.018f, 0.23f, 0.018f),
+                Quaternion.Euler(0f, 0f, 18f), chrome);
+            CreatePart(root.transform, "Left Mirror", PrimitiveType.Sphere,
+                new Vector3(-0.30f, 2.18f, -0.55f), new Vector3(0.11f, 0.07f, 0.12f),
+                Quaternion.identity, chrome);
+            CreatePart(root.transform, "Right Mirror", PrimitiveType.Sphere,
+                new Vector3(0.30f, 2.18f, -0.55f), new Vector3(0.11f, 0.07f, 0.12f),
+                Quaternion.identity, chrome);
+
+            var stand = CreatePart(root.transform, "Centre Stand", PrimitiveType.Cylinder,
+                new Vector3(0f, 0.20f, 0.22f), new Vector3(0.025f, 0.27f, 0.025f),
+                Quaternion.Euler(0f, 0f, 12f), chrome);
+            stand.isStatic = false;
+        }
+
+        private static GameObject CreatePart(Transform parent, string name, PrimitiveType type,
+            Vector3 position, Vector3 scale, Quaternion rotation, Material material)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.transform.localScale = scale;
+            go.transform.localRotation = rotation;
+            Apply(go, material);
+            return go;
+        }
+
+        private static void Apply(GameObject go, Material material)
+        {
+            var renderer = go.GetComponent<Renderer>();
+            if (renderer != null) renderer.sharedMaterial = material;
+        }
+
+        private static Material MakeMaterial(string name, Color color, float metallic, float smoothness)
+        {
+            string path = MaterialFolder + "/" + name.Replace(" ", "_") + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                var shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) shader = Shader.Find("Standard");
+                material = new Material(shader) { name = name };
+                AssetDatabase.CreateAsset(material, path);
+            }
+            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+            if (material.HasProperty("_Color")) material.SetColor("_Color", color);
+            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
+            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        private static void AddPointLight(string name, Vector3 position, Color color, float intensity, float range)
+        {
+            var go = new GameObject(name);
+            go.transform.position = position;
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = color;
+            light.intensity = intensity;
+            light.range = range;
+            light.shadows = LightShadows.Soft;
+        }
+
+        private static void EnsureFolder(string parent, string child)
+        {
+            string path = parent + "/" + child;
+            if (!AssetDatabase.IsValidFolder(path)) AssetDatabase.CreateFolder(parent, child);
+        }
+
+        private static void SetPrivateField<T>(T target, string fieldName, object value) where T : Component
+        {
+            var field = typeof(T).GetField(fieldName,
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            if (field != null) field.SetValue(target, value);
+        }
+    }
+}
+#endif
