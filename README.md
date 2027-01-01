@@ -192,3 +192,6 @@ This is a source-level geometry refinement only. Higher tessellation increases g
 ## Wheel and mudguard clearance validation
 
 Tyre and mudguard dimensions now share named generator constants. The scene validator checks the configured radial gap between the tyre's outer envelope and each mudguard's inner radius, plus the lateral coverage margin beyond the tyre tube. It reports warnings when radial clearance falls below 0.03 m or lateral margin falls below 0.04 m. These are parametric design checks, not collision simulations; rendered inspection is still required to confirm fit after transforms, tread details and camera perspective are considered.
+
+
+The wheel/fender validation also requires both generated mudguard renderers to exist, and the wheel radius/tube dimensions used by tyre, tread and clearance checks are sourced from the same named constants to reduce configuration drift.
