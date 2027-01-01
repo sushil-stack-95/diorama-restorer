@@ -471,7 +471,7 @@ namespace DioramaRestorer.Editor
                 new Vector3(0f, 1.58f, -0.83f), new Vector3(0.055f, 0.14f, 0.14f),
                 Quaternion.identity, lamp);
             CreatePart(root.transform, "Headlamp Lens Retaining Bezel", PrimitiveType.Cylinder,
-                new Vector3(0f, 1.58f, -0.875f), new Vector3(0.066f, 0.155f, 0.155f),
+                new Vector3(0f, 1.58f, -0.875f), new Vector3(0.155f, 0.066f, 0.155f),
                 Quaternion.Euler(90f, 0f, 0f), darkMetal);
             for (int side = -1; side <= 1; side += 2)
             {
