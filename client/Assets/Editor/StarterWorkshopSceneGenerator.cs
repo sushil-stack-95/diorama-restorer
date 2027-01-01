@@ -36,13 +36,18 @@ namespace DioramaRestorer.Editor
             var cameraObject = new GameObject("Main Camera");
             var camera = cameraObject.AddComponent<Camera>();
             camera.tag = "MainCamera";
-            camera.fieldOfView = 38f;
+            camera.fieldOfView = 34f;
             camera.nearClipPlane = 0.05f;
             camera.farClipPlane = 100f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.055f, 0.065f, 0.078f);
+            camera.allowHDR = true;
+            camera.allowMSAA = true;
+            camera.useOcclusionCulling = true;
             cameraObject.AddComponent<AudioListener>();
             var orbit = cameraObject.AddComponent<DioramaRestorer.Diorama.DioramaOrbitCamera>();
             SetPrivateField(orbit, "targetPivot", pivot);
-            orbit.Configure(4.8f);
+            orbit.Configure(4.55f);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -67,12 +72,29 @@ namespace DioramaRestorer.Editor
             sun.color = new Color(1f, 0.82f, 0.64f);
             sun.intensity = 1.15f;
             sun.shadows = LightShadows.Soft;
-            sunObject.transform.rotation = Quaternion.Euler(42f, -32f, 0f);
+            sun.shadowStrength = 0.78f;
+            sun.shadowBias = 0.045f;
+            sun.shadowNormalBias = 0.35f;
+            sunObject.transform.rotation = Quaternion.Euler(38f, -28f, 0f);
 
-            AddPointLight("Fill Light - Cool", new Vector3(-2.5f, 2.8f, -1.8f),
-                new Color(0.48f, 0.66f, 1f), 42f, 4.5f);
-            AddPointLight("Rim Light - Warm", new Vector3(1.8f, 2.4f, 2.1f),
-                new Color(1f, 0.55f, 0.28f), 55f, 3.8f);
+            AddPointLight("Fill Light - Cool", new Vector3(-2.2f, 2.55f, -1.45f),
+                new Color(0.48f, 0.66f, 1f), 30f, 4.2f);
+            AddPointLight("Rim Light - Warm", new Vector3(1.65f, 2.45f, 1.75f),
+                new Color(1f, 0.55f, 0.28f), 38f, 3.5f);
+            AddPointLight("Workshop Practical - Soft Overhead", new Vector3(-0.35f, 3.15f, 0.15f),
+                new Color(1f, 0.83f, 0.66f), 18f, 3.2f);
+
+            var probeObject = new GameObject("Workshop Reflection Probe");
+            probeObject.transform.position = new Vector3(0f, 1.15f, 0f);
+            var probe = probeObject.AddComponent<ReflectionProbe>();
+            probe.mode = ReflectionProbeMode.Realtime;
+            probe.refreshMode = ReflectionProbeRefreshMode.OnAwake;
+            probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.AllFacesAtOnce;
+            probe.resolution = 128;
+            probe.size = new Vector3(5.5f, 3.4f, 5.5f);
+            probe.center = Vector3.zero;
+            probe.boxProjection = true;
+            probe.intensity = 0.65f;
         }
 
         private static void CreateWorkshop()
