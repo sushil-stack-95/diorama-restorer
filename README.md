@@ -79,4 +79,6 @@ Unity validation is still required: check mesh winding and shading, footboard co
 
 A separate formed rear mudguard now follows the rear tyre crown with a clearance gap, visually tying the wheel into the rear body without replacing the existing formed side cowl. The rear hub area gains a layered cast-engine casing, painted inspection cover, perimeter lip, central boss, cover fasteners and restrained cooling ribs. A support bracket and two silencer clamps connect the casing area to the existing exhaust assembly.
 
-These are editable presentation meshes and fittings, not a mechanically accurate engine or suspension simulation. Inspect rear-wheel clearance, casing-to-spoke overlap, exhaust clamp alignment, mesh normals and visibility from both side and three-quarter camera angles in Unity. Unity compilation and rendered-scene QA remain pending.
+The mudguard generator now builds separate outer and inner skins with closed lateral returns and end caps, so the rear and front fenders are thin formed shells rather than single zero-thickness surfaces. Rear mudguard stays, mounting bosses and lower engine/frame transition details further connect the wheel, casing and exhaust region.
+
+These are editable presentation meshes and fittings, not a mechanically accurate engine or suspension simulation. Inspect rear-wheel clearance, casing-to-spoke overlap, stay placement, exhaust clamp alignment, mesh normals and visibility from both side and three-quarter camera angles in Unity. Unity compilation and rendered-scene QA remain pending.
