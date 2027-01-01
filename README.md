@@ -176,3 +176,7 @@ Material creation also now fails gracefully with a clear Editor error if neither
 ## Mesh topology safety checks
 
 The scooter mesh validator now checks triangle index-array shape and verifies every triangle vertex index is within the mesh vertex array before reading triangle positions. Invalid indices are reported as errors and skipped safely, preventing the diagnostic pass itself from throwing while inspecting malformed generated geometry. Degenerate triangle detection continues for valid indices. This is still a diagnostic check; it does not repair topology or establish correct face winding, which must be reviewed in Unity.
+
+## Formed scooter panel tessellation and seam shading
+
+The procedural front shield, footboard, rear cowl and wheel-fender meshes use denser longitudinal, vertical, arc and cross-width sampling to reduce visibly faceted silhouettes and broad shading steps at close camera distances. The rear cowl also averages normals across its duplicated angular seam vertices, preventing a lighting discontinuity where the shell profile wraps around. Hard-surface trim remains separate geometry so panel boundaries and rolled edges retain their distinct appearance. Unity scene rendering and close-up visual inspection are still required to confirm the final result.
