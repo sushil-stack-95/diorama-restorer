@@ -243,8 +243,7 @@ namespace DioramaRestorer.Editor
                 Quaternion.identity, paint);
             CreateCurvedFrontShield(root.transform, paint);
             AddFrontShieldEdgeFinishing(root.transform, chrome, darkMetal);
-            CreateEllipsoidPart(root.transform, "Rear Engine Cowl - Rounded Shell",
-                new Vector3(0f, 0.80f, 0.66f), new Vector3(0.48f, 0.55f, 0.55f), paint);
+            CreateFormedRearCowl(root.transform, paint, chrome, darkMetal);
             CreateWheelFender(root.transform, "Front Mudguard - Curved Mesh",
                 new Vector3(0f, 0.41f, -0.83f), 0.54f, 0.50f, 0.28f, paint);
 
@@ -826,6 +825,90 @@ namespace DioramaRestorer.Editor
             label.raycastTarget = false;
         }
 
+        private static void CreateFormedRearCowl(Transform parent, Material paint,
+            Material chrome, Material darkMetal)
+        {
+            const int lengthSegments = 28;
+            const int aroundSegments = 32;
+            var vertices = new Vector3[(lengthSegments + 1) * (aroundSegments + 1)];
+            var triangles = new int[lengthSegments * aroundSegments * 6];
+
+            // Cross-sections tuck in at both ends and carry more volume through the centre.
+            for (int length = 0; length <= lengthSegments; length++)
+            {
+                float t = length / (float)lengthSegments;
+                float fullness = Mathf.Pow(Mathf.Sin(t * Mathf.PI), 0.72f);
+                float radiusX = Mathf.Lerp(0.285f, 0.475f, fullness);
+                float radiusY = Mathf.Lerp(0.255f, 0.515f, fullness);
+                float centreY = 0.765f + 0.035f * Mathf.Sin(t * Mathf.PI) - 0.018f * t;
+                float z = Mathf.Lerp(0.10f, 1.22f, t);
+                for (int around = 0; around <= aroundSegments; around++)
+                {
+                    float angle = around / (float)aroundSegments * Mathf.PI * 2f;
+                    vertices[length * (aroundSegments + 1) + around] = new Vector3(
+                        Mathf.Cos(angle) * radiusX, centreY + Mathf.Sin(angle) * radiusY, z);
+                }
+            }
+
+            int ti = 0;
+            for (int length = 0; length < lengthSegments; length++)
+            for (int around = 0; around < aroundSegments; around++)
+            {
+                int a = length * (aroundSegments + 1) + around;
+                int b = a + aroundSegments + 1;
+                triangles[ti++] = a; triangles[ti++] = a + 1; triangles[ti++] = b;
+                triangles[ti++] = a + 1; triangles[ti++] = b + 1; triangles[ti++] = b;
+            }
+
+            var mesh = new Mesh { name = "Scooter_Rear_Cowl_Formed_Shell" };
+            mesh.vertices = vertices;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            CreateMeshPart(parent, "Rear Engine Cowl - Formed Shell", mesh, paint);
+
+            // Shoulder beads and lower returns are sampled from the same cross-section profile.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 previous = GetRearCowlSurfacePoint(0f, side, 0.34f);
+                for (int step = 1; step <= 18; step++)
+                {
+                    float t = step / 18f;
+                    Vector3 next = GetRearCowlSurfacePoint(t, side, 0.34f);
+                    CreateRodBetween(parent, "Rear Cowl Upper Shoulder Bead " + side + " " + step,
+                        previous, next, 0.0065f, chrome);
+                    previous = next;
+                }
+                previous = GetRearCowlSurfacePoint(0.12f, side, -0.56f);
+                for (int step = 1; step <= 13; step++)
+                {
+                    float t = 0.12f + step / 13f * 0.76f;
+                    Vector3 next = GetRearCowlSurfacePoint(t, side, -0.56f);
+                    CreateRodBetween(parent, "Rear Cowl Lower Return " + side + " " + step,
+                        previous, next, 0.0045f, darkMetal);
+                    previous = next;
+                }
+            }
+
+            CreateRodBetween(parent, "Rear Cowl Tail Closing Seam",
+                new Vector3(-0.19f, 0.82f, 1.205f), new Vector3(0.19f, 0.82f, 1.205f),
+                0.005f, darkMetal);
+            for (int side = -1; side <= 1; side += 2)
+                CreatePart(parent, "Rear Cowl Tail Fastener " + side, PrimitiveType.Cylinder,
+                    new Vector3(side * 0.155f, 0.825f, 1.212f), new Vector3(0.018f, 0.006f, 0.018f),
+                    Quaternion.Euler(90f, 0f, 0f), chrome);
+        }
+
+        private static Vector3 GetRearCowlSurfacePoint(float t, int side, float angle)
+        {
+            t = Mathf.Clamp01(t);
+            float fullness = Mathf.Pow(Mathf.Sin(t * Mathf.PI), 0.72f);
+            float radiusX = Mathf.Lerp(0.285f, 0.475f, fullness);
+            float radiusY = Mathf.Lerp(0.255f, 0.515f, fullness);
+            float centreY = 0.765f + 0.035f * Mathf.Sin(t * Mathf.PI) - 0.018f * t;
+            return new Vector3(side * Mathf.Cos(angle) * radiusX,
+                centreY + Mathf.Sin(angle) * radiusY, Mathf.Lerp(0.10f, 1.22f, t));
+        }
         private static void CreateEllipsoidPart(Transform parent, string name, Vector3 position,
             Vector3 scale, Material material)
         {
