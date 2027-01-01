@@ -135,6 +135,11 @@ namespace DioramaRestorer.Editor
                     errors++;
                     Debug.LogError("[Diorama Restorer] Main Camera is missing DioramaOrbitCamera.");
                 }
+                if (mainCamera.GetComponent<DioramaRestorer.Diorama.WorkshopRestorationInput>() == null)
+                {
+                    errors++;
+                    Debug.LogError("[Diorama Restorer] Main Camera is missing WorkshopRestorationInput.");
+                }
                 if (mainCamera.nearClipPlane <= 0f || mainCamera.farClipPlane <= mainCamera.nearClipPlane
                     || mainCamera.fieldOfView <= 1f || mainCamera.fieldOfView >= 179f)
                 {
@@ -689,6 +694,9 @@ namespace DioramaRestorer.Editor
             var orbit = cameraObject.AddComponent<DioramaRestorer.Diorama.DioramaOrbitCamera>();
             SetPrivateField(orbit, "targetPivot", pivot);
             orbit.Configure(4.55f);
+
+            var restorationInput = cameraObject.AddComponent<DioramaRestorer.Diorama.WorkshopRestorationInput>();
+            restorationInput.Configure(camera);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
