@@ -50,3 +50,7 @@ A few muted edge accents suggest light handling wear around exposed panel edges.
 The procedural scooter now includes visible front-brake and throttle cable runs, a small fuel-filler cap assembly, a side kick-start lever with rubber toe pad, a rear-brake pedal/linkage, and wheel valve stems. These details are generated as separate editable scene objects and use dedicated dark cable, brass, chrome and rubber material responses.
 
 This is a presentation-detail pass rather than a mechanically simulated drivetrain. Cable routing, fuel-cap clearance around the saddle, pedal placement and valve-stem visibility need camera-angle review in Unity. The generator source has been updated, but Unity compilation and rendered-scene QA have not yet been performed.
+
+## Rear suspension coil refinement
+
+The rear shock assemblies now include separate helical coil springs wrapped around the damper bodies, with upper and lower mount details. Each spring is built from short editable cylinder segments aligned along the shock axis, rather than a straight placeholder core. Coil spacing and silhouette should be checked from the final camera angles in Unity; this remains a procedural presentation mesh, not a physically simulated suspension.
