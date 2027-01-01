@@ -107,13 +107,9 @@ namespace DioramaRestorer.Editor
             lamp.EnableKeyword("_EMISSION");
             lamp.SetColor("_EmissionColor", new Color(0.12f, 0.18f, 0.22f));
 
-            // Wheels are cylinders rotated so their axle runs across the scooter.
-            CreatePart(root.transform, "Rear Tyre", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.43f, 0.72f), new Vector3(0.17f, 0.43f, 0.43f),
-                Quaternion.Euler(0f, 0f, 90f), rubber);
-            CreatePart(root.transform, "Front Tyre", PrimitiveType.Cylinder,
-                new Vector3(0f, 0.43f, -0.83f), new Vector3(0.17f, 0.43f, 0.43f),
-                Quaternion.Euler(0f, 0f, 90f), rubber);
+            // Rounded torus tyres provide a believable sidewall and tread silhouette.
+            CreateTorusTyre(root.transform, "Rear Tyre - Rounded Tread", new Vector3(0f, 0.43f, 0.72f), 0.335f, 0.095f, rubber);
+            CreateTorusTyre(root.transform, "Front Tyre - Rounded Tread", new Vector3(0f, 0.43f, -0.83f), 0.335f, 0.095f, rubber);
             CreatePart(root.transform, "Rear Hub", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.43f, 0.72f), new Vector3(0.185f, 0.20f, 0.20f),
                 Quaternion.Euler(0f, 0f, 90f), chrome);
@@ -125,9 +121,8 @@ namespace DioramaRestorer.Editor
                 new Vector3(0f, 0.66f, -0.02f), new Vector3(0.48f, 0.24f, 1.25f),
                 Quaternion.identity, paint);
             CreateCurvedFrontShield(root.transform, paint);
-            CreatePart(root.transform, "Rear Engine Cowl", PrimitiveType.Sphere,
-                new Vector3(0f, 0.80f, 0.66f), new Vector3(0.48f, 0.55f, 0.55f),
-                Quaternion.identity, paint);
+            CreateEllipsoidPart(root.transform, "Rear Engine Cowl - Rounded Shell",
+                new Vector3(0f, 0.80f, 0.66f), new Vector3(0.48f, 0.55f, 0.55f), paint);
             CreateWheelFender(root.transform, "Front Mudguard - Curved Mesh",
                 new Vector3(0f, 0.43f, -0.83f), 0.54f, 0.50f, 0.28f, paint);
 
@@ -140,9 +135,8 @@ namespace DioramaRestorer.Editor
             CreatePart(root.transform, "Handlebar", PrimitiveType.Cylinder,
                 new Vector3(0f, 1.88f, -0.52f), new Vector3(0.035f, 0.48f, 0.035f),
                 Quaternion.Euler(0f, 0f, 90f), chrome);
-            CreatePart(root.transform, "Saddle", PrimitiveType.Capsule,
-                new Vector3(0f, 1.13f, 0.43f), new Vector3(0.28f, 0.13f, 0.52f),
-                Quaternion.Euler(0f, 90f, 0f), leather);
+            CreateEllipsoidPart(root.transform, "Saddle - Sculpted Leather",
+                new Vector3(0f, 1.13f, 0.43f), new Vector3(0.29f, 0.13f, 0.53f), leather);
             CreatePart(root.transform, "Headlamp Housing", PrimitiveType.Cylinder,
                 new Vector3(0f, 1.58f, -0.72f), new Vector3(0.10f, 0.19f, 0.19f),
                 Quaternion.Euler(0f, 0f, 90f), chrome);
@@ -156,17 +150,103 @@ namespace DioramaRestorer.Editor
             CreatePart(root.transform, "Right Mirror Stem", PrimitiveType.Cylinder,
                 new Vector3(0.25f, 1.98f, -0.55f), new Vector3(0.018f, 0.23f, 0.018f),
                 Quaternion.Euler(0f, 0f, 18f), chrome);
-            CreatePart(root.transform, "Left Mirror", PrimitiveType.Sphere,
-                new Vector3(-0.30f, 2.18f, -0.55f), new Vector3(0.11f, 0.07f, 0.12f),
-                Quaternion.identity, chrome);
-            CreatePart(root.transform, "Right Mirror", PrimitiveType.Sphere,
-                new Vector3(0.30f, 2.18f, -0.55f), new Vector3(0.11f, 0.07f, 0.12f),
-                Quaternion.identity, chrome);
+            CreateEllipsoidPart(root.transform, "Left Mirror - Rounded Housing",
+                new Vector3(-0.30f, 2.18f, -0.55f), new Vector3(0.11f, 0.07f, 0.12f), chrome);
+            CreateEllipsoidPart(root.transform, "Right Mirror - Rounded Housing",
+                new Vector3(0.30f, 2.18f, -0.55f), new Vector3(0.11f, 0.07f, 0.12f), chrome);
 
             var stand = CreatePart(root.transform, "Centre Stand", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.20f, 0.22f), new Vector3(0.025f, 0.27f, 0.025f),
                 Quaternion.Euler(0f, 0f, 12f), chrome);
             stand.isStatic = false;
+        }
+
+        private static void CreateTorusTyre(Transform parent, string name, Vector3 centre,
+            float majorRadius, float tubeRadius, Material material)
+        {
+            const int ringSegments = 40;
+            const int tubeSegments = 12;
+            var vertices = new Vector3[(ringSegments + 1) * (tubeSegments + 1)];
+            var triangles = new int[ringSegments * tubeSegments * 6];
+
+            for (int ring = 0; ring <= ringSegments; ring++)
+            {
+                float u = ring / (float)ringSegments * Mathf.PI * 2f;
+                for (int tube = 0; tube <= tubeSegments; tube++)
+                {
+                    float v = tube / (float)tubeSegments * Mathf.PI * 2f;
+                    float radial = majorRadius + tubeRadius * Mathf.Cos(v);
+                    float x = tubeRadius * Mathf.Sin(v);
+                    float y = centre.y + radial * Mathf.Cos(u);
+                    float z = centre.z + radial * Mathf.Sin(u);
+                    vertices[ring * (tubeSegments + 1) + tube] = new Vector3(x, y, z);
+                }
+            }
+
+            int ti = 0;
+            for (int ring = 0; ring < ringSegments; ring++)
+            for (int tube = 0; tube < tubeSegments; tube++)
+            {
+                int a = ring * (tubeSegments + 1) + tube;
+                int b = a + tubeSegments + 1;
+                triangles[ti++] = a; triangles[ti++] = a + 1; triangles[ti++] = b;
+                triangles[ti++] = a + 1; triangles[ti++] = b + 1; triangles[ti++] = b;
+            }
+
+            var mesh = new Mesh { name = name.Replace(" ", "_") };
+            mesh.vertices = vertices;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            CreateMeshPart(parent, name, mesh, material);
+        }
+
+        private static void CreateEllipsoidPart(Transform parent, string name, Vector3 position,
+            Vector3 scale, Material material)
+        {
+            const int longitudeSegments = 24;
+            const int latitudeSegments = 16;
+            var vertices = new Vector3[(longitudeSegments + 1) * (latitudeSegments + 1)];
+            var triangles = new int[longitudeSegments * latitudeSegments * 6];
+
+            for (int lat = 0; lat <= latitudeSegments; lat++)
+            {
+                float phi = Mathf.PI * lat / latitudeSegments;
+                for (int lon = 0; lon <= longitudeSegments; lon++)
+                {
+                    float theta = Mathf.PI * 2f * lon / longitudeSegments;
+                    float x = Mathf.Sin(phi) * Mathf.Cos(theta) * scale.x;
+                    float y = Mathf.Cos(phi) * scale.y;
+                    float z = Mathf.Sin(phi) * Mathf.Sin(theta) * scale.z;
+                    vertices[lat * (longitudeSegments + 1) + lon] = new Vector3(x, y, z);
+                }
+            }
+
+            int ti = 0;
+            for (int lat = 0; lat < latitudeSegments; lat++)
+            for (int lon = 0; lon < longitudeSegments; lon++)
+            {
+                int a = lat * (longitudeSegments + 1) + lon;
+                int b = a + longitudeSegments + 1;
+                triangles[ti++] = a; triangles[ti++] = b; triangles[ti++] = a + 1;
+                triangles[ti++] = a + 1; triangles[ti++] = b; triangles[ti++] = b + 1;
+            }
+
+            var mesh = new Mesh { name = name.Replace(" ", "_") };
+            mesh.vertices = vertices;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            var filter = go.AddComponent<MeshFilter>();
+            EnsureFolder("Assets/_Game/Art", "Meshes");
+            string assetPath = AssetDatabase.GenerateUniqueAssetPath(
+                "Assets/_Game/Art/Meshes/" + mesh.name + ".asset");
+            AssetDatabase.CreateAsset(mesh, assetPath);
+            filter.sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(assetPath);
+            go.AddComponent<MeshRenderer>().sharedMaterial = material;
         }
 
         private static void CreateCurvedFrontShield(Transform parent, Material material)
