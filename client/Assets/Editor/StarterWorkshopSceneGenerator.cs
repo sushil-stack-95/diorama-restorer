@@ -2529,6 +2529,8 @@ namespace DioramaRestorer.Editor
         {
             string meshFolder = "Assets/_Game/Art/Meshes";
             EnsureFolder("Assets/_Game/Art", "Meshes");
+            if (IsScooterInteractionSurface(name))
+                mesh.RecalculateTangents();
             string assetPath = AssetDatabase.GenerateUniqueAssetPath(meshFolder + "/" +
                 mesh.name + ".asset");
             AssetDatabase.CreateAsset(mesh, assetPath);
