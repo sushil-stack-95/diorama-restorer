@@ -22,7 +22,7 @@ After opening `client/` in Unity and allowing packages to resolve:
 2. From the top menu, choose **Diorama Restorer → Generate Starter Workshop Scene**.
 3. Unity creates `Assets/_Game/Scenes/WorkshopStarter.unity` and reusable materials under `Assets/_Game/Art/Materials/`.
 4. Open the generated scene and press Play. The procedural scooter is a proportion/material blockout for iteration, not a final production mesh.
-5. Replace primitive body panels, wheel geometry, mirrors and seat with authored meshes in the next art pass. Do not overwrite the generated material assets without checking their references.
+5. The current generator creates a curved pressed-metal front shield and a curved front mudguard mesh; it still uses primitive blockout geometry for the remaining scooter parts. Replace those remaining parts with authored production meshes in the next art pass. Do not overwrite the generated material assets without checking their references.
 
 The generator sets a warm key light, cool fill, warm rim, workshop floor/backdrop, camera target and the existing orbit camera component. It is editor tooling; the scene is created locally by Unity when the menu command is run, not by GitHub CI.
 ## Phase 1 — Visual Upgrade
