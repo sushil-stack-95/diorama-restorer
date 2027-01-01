@@ -102,3 +102,9 @@ This is a structural/bounds sanity check, not a substitute for rendered visual i
 The four steering-area cable retainers now include paired low-profile mounting feet and small brass bolt heads at the ends of each bridge. This makes the clips read more like attached brackets and keeps the mounting details independently editable in the generated scene. The existing centre retainer screw remains as a separate detail.
 
 Check the feet and bolt heads for overlap with the cable, fork and shield in Unity from front and three-quarter views. This is a procedural geometry refinement only; Unity compilation and rendered visual QA have not yet been performed.
+
+## Front shield formed-panel press ribs
+
+The front leg shield now has two subtle transverse press ribs in addition to its centre press line and rolled edge beads. Each rib is built from short segments whose depth is sampled from the curved shield profile, so the detail follows the panel crown instead of using a straight bar across the surface.
+
+The rib profile and dark-metal contrast are procedural approximations. Inspect their surface contact, shading, visibility and intersections with the edge trim in Unity from front and three-quarter views. Unity compilation and rendered visual QA remain pending.
