@@ -202,3 +202,10 @@ The wheel/fender validation also requires both generated mudguard renderers to e
 The starter-scene validator now checks the Main Camera's AudioListener and orbit-camera component, validates its field-of-view and clipping-plane ranges, and confirms that the workshop floor, backdrop and restoration bench have enabled colliders. Missing required scene objects or components are reported as validation errors; trigger colliders on the backdrop or bench are reported as warnings for review.
 
 These checks verify scene wiring and basic collider availability only. They do not prove that collision shapes match the visible geometry, that the scooter has gameplay-ready interaction colliders, or that physics behaves correctly at runtime. Run the validator in the Unity Editor and test actual interactions in Play mode. Unity compilation and rendered-scene QA have not been performed as part of this source update.
+
+
+## Scooter interaction collider readiness
+
+The procedural scooter generator now adds non-convex MeshColliders to seven primary static interaction surfaces: both tyres, both formed mudguards, the front leg shield, the footboard and the rear engine cowl. The scene validator checks that each named surface exists, has a mesh, and has an enabled MeshCollider referencing the same mesh; it also rejects an unexpected convex setting. This gives raycast-based inspection and selection a collider surface to target without adding physics colliders to every decorative bolt, trim bead or cable.
+
+These colliders are intended for static scene interaction and are not a complete dynamic vehicle collision setup. Non-convex MeshColliders should not be used on moving Rigidbody objects; use simplified convex collider compounds for any future moving scooter physics. The generator does not yet attach PartController, MaskPainter or restoration manifests to these visual surfaces, so restoration workflow binding remains a separate implementation step. Unity compilation, collider baking and Play Mode raycast testing have not been performed.
