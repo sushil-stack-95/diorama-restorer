@@ -29,6 +29,7 @@ namespace DioramaRestorer.Diorama
         [SerializeField] private Texture metallicGlossMap;
         [SerializeField] private Texture occlusionMap;
         [SerializeField] private Texture emissionMap;
+        [SerializeField, ColorUsage(true, true)] private Color emissionColor = Color.white;
 
         [Header("Overrides")]
         [SerializeField] private bool useCustomValues;
@@ -48,6 +49,7 @@ namespace DioramaRestorer.Diorama
         private static readonly int OcclusionMapId = Shader.PropertyToID("_OcclusionMap");
         private static readonly int OcclusionStrengthId = Shader.PropertyToID("_OcclusionStrength");
         private static readonly int EmissionMapId = Shader.PropertyToID("_EmissionMap");
+        private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
 
         private void OnEnable() => Apply();
 #if UNITY_EDITOR
@@ -85,7 +87,11 @@ namespace DioramaRestorer.Diorama
                 if (normalMap != null) block.SetTexture(BumpMapId, normalMap);
                 if (metallicGlossMap != null) block.SetTexture(MetallicGlossMapId, metallicGlossMap);
                 if (occlusionMap != null) block.SetTexture(OcclusionMapId, occlusionMap);
-                if (emissionMap != null) block.SetTexture(EmissionMapId, emissionMap);
+                if (emissionMap != null)
+                {
+                    block.SetTexture(EmissionMapId, emissionMap);
+                    block.SetColor(EmissionColorId, emissionColor);
+                }
 
                 target.SetPropertyBlock(block);
             }
