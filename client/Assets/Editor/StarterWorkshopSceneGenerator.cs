@@ -819,13 +819,81 @@ namespace DioramaRestorer.Editor
             if (material.HasProperty("_Color")) material.SetColor("_Color", color);
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
-            // URP Lit clear-coat gives the enamel a layered automotive paint response.
-            if (name.Contains("Enamel") && material.HasProperty("_CoatMask"))
-                material.SetFloat("_CoatMask", 0.32f);
-            if (name.Contains("Enamel") && material.HasProperty("_CoatSmoothness"))
-                material.SetFloat("_CoatSmoothness", 0.92f);
+            ConfigureSurfaceResponse(material, name, metallic, smoothness);
             EditorUtility.SetDirty(material);
             return material;
+        }
+
+        private static void ConfigureSurfaceResponse(Material material, string name,
+            float metallic, float smoothness)
+        {
+            // Keep highlights physically distinct: painted enamel gets a restrained
+            // clear coat, chrome stays highly reflective, and rubber remains broad/matte.
+            float coatMask = 0f;
+            float coatSmoothness = 0.0f;
+            float finalMetallic = metallic;
+            float finalSmoothness = smoothness;
+
+            if (name.Contains("Enamel"))
+            {
+                coatMask = 0.38f;
+                coatSmoothness = 0.94f;
+                finalMetallic = 0.68f;
+                finalSmoothness = 0.78f;
+            }
+            else if (name.Contains("Chrome"))
+            {
+                finalMetallic = 0.96f;
+                finalSmoothness = 0.94f;
+            }
+            else if (name.Contains("Rubber"))
+            {
+                finalMetallic = 0.0f;
+                finalSmoothness = 0.24f;
+            }
+            else if (name.Contains("Leather"))
+            {
+                finalMetallic = 0.0f;
+                finalSmoothness = 0.38f;
+            }
+            else if (name.Contains("Brake Rotor") || name.Contains("Tool Metal"))
+            {
+                finalMetallic = Mathf.Max(finalMetallic, 0.78f);
+                finalSmoothness = Mathf.Clamp(finalSmoothness, 0.48f, 0.68f);
+            }
+
+            if (material.HasProperty("_Metallic"))
+                material.SetFloat("_Metallic", finalMetallic);
+            if (material.HasProperty("_Smoothness"))
+                material.SetFloat("_Smoothness", finalSmoothness);
+
+            // URP versions expose clear-coat properties with these names. Keep the
+            // legacy aliases too, so the generator remains tolerant of shader variants.
+            SetFloatIfPresent(material, "_ClearCoatMask", coatMask);
+            SetFloatIfPresent(material, "_ClearCoatSmoothness", coatSmoothness);
+            SetFloatIfPresent(material, "_CoatMask", coatMask);
+            SetFloatIfPresent(material, "_CoatSmoothness", coatSmoothness);
+            if (coatMask > 0f)
+            {
+                material.EnableKeyword("_CLEARCOAT");
+                material.EnableKeyword("_CLEARCOATMAP");
+            }
+            else
+            {
+                material.DisableKeyword("_CLEARCOAT");
+                material.DisableKeyword("_CLEARCOATMAP");
+            }
+
+            if (material.HasProperty("_SpecularHighlights"))
+                material.SetFloat("_SpecularHighlights", 1f);
+            if (material.HasProperty("_EnvironmentReflections"))
+                material.SetFloat("_EnvironmentReflections", 1f);
+        }
+
+        private static void SetFloatIfPresent(Material material, string propertyName, float value)
+        {
+            if (material.HasProperty(propertyName))
+                material.SetFloat(propertyName, value);
         }
 
         private static void AddPointLight(string name, Vector3 position, Color color, float intensity, float range)
