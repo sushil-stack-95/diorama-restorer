@@ -19,6 +19,12 @@ namespace DioramaRestorer.Editor
         private const string SceneFolder = "Assets/_Game/Scenes";
         private const string MaterialFolder = "Assets/_Game/Art/Materials";
         private const string ScenePath = SceneFolder + "/WorkshopStarter.unity";
+        private const float ScooterTyreMajorRadius = 0.335f;
+        private const float ScooterTyreTubeRadius = 0.095f;
+        private const float FrontFenderInnerRadius = 0.50f;
+        private const float FrontFenderHalfWidth = 0.28f;
+        private const float RearFenderInnerRadius = 0.52f;
+        private const float RearFenderHalfWidth = 0.265f;
 
         [MenuItem("Diorama Restorer/Validate Starter Workshop Scene")]
         public static void ValidateGeneratedScene()
@@ -41,6 +47,7 @@ namespace DioramaRestorer.Editor
             errors += ValidateRendererExists("Saddle Support Rail Right");
             errors += ValidateRendererExists("Headlamp Lens");
             errors += ValidateObjectExists("Main Camera");
+            warnings += ValidateWheelFenderClearance();
 
             var floor = GameObject.Find("Workshop Floor");
             var frontTyre = GameObject.Find("Front Tyre - Rounded Tread");
@@ -99,6 +106,52 @@ namespace DioramaRestorer.Editor
             else
                 Debug.LogError("[Diorama Restorer] Structural validation found " + errors
                     + " error(s) and " + warnings + " warning(s).");
+        }
+
+        private static int ValidateWheelFenderClearance()
+        {
+            float tyreOuterRadius = ScooterTyreMajorRadius + ScooterTyreTubeRadius;
+            float frontRadialClearance = FrontFenderInnerRadius - tyreOuterRadius;
+            float rearRadialClearance = RearFenderInnerRadius - tyreOuterRadius;
+            float frontLateralClearance = FrontFenderHalfWidth - ScooterTyreTubeRadius;
+            float rearLateralClearance = RearFenderHalfWidth - ScooterTyreTubeRadius;
+            const float minimumRadialClearance = 0.03f;
+            const float minimumLateralClearance = 0.04f;
+            int warnings = 0;
+
+            if (frontRadialClearance < minimumRadialClearance)
+            {
+                warnings++;
+                Debug.LogWarning("[Diorama Restorer] Front mudguard radial clearance is "
+                    + frontRadialClearance.ToString("F3") + " m; minimum target is "
+                    + minimumRadialClearance.ToString("F3") + " m.");
+            }
+            if (rearRadialClearance < minimumRadialClearance)
+            {
+                warnings++;
+                Debug.LogWarning("[Diorama Restorer] Rear mudguard radial clearance is "
+                    + rearRadialClearance.ToString("F3") + " m; minimum target is "
+                    + minimumRadialClearance.ToString("F3") + " m.");
+            }
+            if (frontLateralClearance < minimumLateralClearance)
+            {
+                warnings++;
+                Debug.LogWarning("[Diorama Restorer] Front mudguard lateral coverage margin is below "
+                    + minimumLateralClearance.ToString("F3") + " m.");
+            }
+            if (rearLateralClearance < minimumLateralClearance)
+            {
+                warnings++;
+                Debug.LogWarning("[Diorama Restorer] Rear mudguard lateral coverage margin is below "
+                    + minimumLateralClearance.ToString("F3") + " m.");
+            }
+
+            Debug.Log("[Diorama Restorer] Wheel/fender geometry: front radial "
+                + frontRadialClearance.ToString("F3") + " m, rear radial "
+                + rearRadialClearance.ToString("F3") + " m, front lateral "
+                + frontLateralClearance.ToString("F3") + " m, rear lateral "
+                + rearLateralClearance.ToString("F3") + " m.");
+            return warnings;
         }
 
         private static int ValidateScooterMeshQuality(GameObject scooterRoot)
@@ -632,8 +685,10 @@ namespace DioramaRestorer.Editor
             lamp.SetColor("_EmissionColor", new Color(0.12f, 0.18f, 0.22f));
 
             // Rounded torus tyres provide a believable sidewall and tread silhouette.
-            CreateTorusTyre(root.transform, "Rear Tyre - Rounded Tread", new Vector3(0f, 0.41f, 0.72f), 0.335f, 0.095f, rubber);
-            CreateTorusTyre(root.transform, "Front Tyre - Rounded Tread", new Vector3(0f, 0.41f, -0.83f), 0.335f, 0.095f, rubber);
+            CreateTorusTyre(root.transform, "Rear Tyre - Rounded Tread", new Vector3(0f, 0.41f, 0.72f),
+                ScooterTyreMajorRadius, ScooterTyreTubeRadius, rubber);
+            CreateTorusTyre(root.transform, "Front Tyre - Rounded Tread", new Vector3(0f, 0.41f, -0.83f),
+                ScooterTyreMajorRadius, ScooterTyreTubeRadius, rubber);
             CreatePart(root.transform, "Rear Hub", PrimitiveType.Cylinder,
                 new Vector3(0f, 0.41f, 0.72f), new Vector3(0.185f, 0.20f, 0.20f),
                 Quaternion.Euler(0f, 0f, 90f), chrome);
@@ -651,7 +706,8 @@ namespace DioramaRestorer.Editor
             AddFrontShieldEdgeFinishing(root.transform, chrome, darkMetal);
             CreateFormedRearCowl(root.transform, paint, chrome, darkMetal);
             CreateWheelFender(root.transform, "Front Mudguard - Curved Mesh",
-                new Vector3(0f, 0.41f, -0.83f), 0.54f, 0.50f, 0.28f, paint);
+                new Vector3(0f, 0.41f, -0.83f), 0.54f, FrontFenderInnerRadius,
+                FrontFenderHalfWidth, paint);
             AddRearAssemblyIntegration(root.transform, paint, chrome, darkMetal);
 
             CreatePart(root.transform, "Front Fork", PrimitiveType.Cylinder,
@@ -2027,7 +2083,8 @@ namespace DioramaRestorer.Editor
             // A formed rear mudguard follows the tyre crown and leaves a deliberate
             // clearance gap; it is separate from the broad side cowl above it.
             CreateWheelFender(root, "Rear Wheel Housing - Formed Mudguard",
-                new Vector3(0f, 0.41f, 0.72f), 0.58f, 0.52f, 0.265f, paint);
+                new Vector3(0f, 0.41f, 0.72f), 0.58f, RearFenderInnerRadius,
+                RearFenderHalfWidth, paint);
 
             // Layered side casing sits outboard of the rear hub and gives the engine
             // area a readable mechanical boundary without covering the outer tyre.
